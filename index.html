@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja" data-region="JP">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Furusato Tax Cap &amp; 5-City Tracker (JP) — offline estimator for safe Furusato Nozei donation caps, 5-municipality One-Stop Exception tracking, and Jan 10 deadline countdown.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Furusato Tax Cap &amp; 5-City (JP)">
+  <meta property="og:description" content="Offline Japanese Furusato Nozei safe cap estimator, 5-municipality One-Stop tracker, and Jan 10 mailing countdown.">
+  <title>Furusato Cap &amp; 5-City</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./tax.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-wrap">
+        <strong id="appTitle" data-text="appTitle">Furusato Cap &amp; 5-City</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <span class="region-tag" data-text="regionBadge">Japan Tax Rule (JP)</span>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="recoverMessage">A display error occurred. Your data is safe locally.</span>
+      <button id="recoverBtn" type="button" data-text="recoverBtn">Reload</button>
+    </div>
+
+    <section class="hero" aria-label="Summary">
+      <article class="metric metric-primary">
+        <div class="metric-label" data-text="safeCapLabel">Safe Recommended Cap</div>
+        <output id="safeCapOut" class="metric-value" dir="ltr">¥0</output>
+        <div class="metric-sub">
+          <span><span data-text="theoreticalLabel">Theoretical Cap</span> <b id="theoreticalOut" dir="ltr">¥0</b></span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span><span id="remainingLabelText" data-text="remainingLabel">Remaining Budget</span> <b id="remainingOut" dir="ltr">¥0</b></span>
+        </div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-label" data-text="citiesLabel">One-Stop Cities</div>
+        <div class="metric-row">
+          <output id="cityCountOut" class="metric-value-sm" dir="ltr">0 / 5</output>
+          <div id="citySlots" class="slots" aria-hidden="true">
+            <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+          </div>
+        </div>
+        <div id="cityStatusText" class="metric-sub"></div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-label" data-text="deadlineLabel">Jan 10 Deadline</div>
+        <div class="metric-row">
+          <output id="countdownOut" class="metric-value-sm" dir="ltr">--</output>
+          <span id="pendingMailBadge" class="status-badge"></span>
+        </div>
+        <div id="deadlineSub" class="metric-sub"></div>
+      </article>
+    </section>
+
+    <div class="workspace">
+      <section class="card" aria-labelledby="calcHeading">
+        <h2 id="calcHeading" class="card-title" data-text="calcHeading">1. Safe Cap Estimator</h2>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="salaryInput" data-text="salaryLabel">Gross Annual Salary (10k JPY)</label>
+            <span class="input-unit-wrap">
+              <input id="salaryInput" type="number" inputmode="decimal" min="0" max="10000" step="10" value="500">
+              <span class="unit" data-text="salaryUnit">0k JPY</span>
+            </span>
+          </div>
+          <input id="salaryRange" type="range" min="150" max="2000" step="10" value="500" aria-label="Gross Annual Salary slider">
+          <div class="preset-row" role="group" aria-label="Salary presets">
+            <button type="button" class="chip" data-salary="300" data-text="preset300">3M</button>
+            <button type="button" class="chip" data-salary="500" data-text="preset500">5M</button>
+            <button type="button" class="chip" data-salary="700" data-text="preset700">7M</button>
+            <button type="button" class="chip" data-salary="1000" data-text="preset1000">10M</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field compact">
+            <span class="field-label" data-text="spouseLabel">Spouse Deduction</span>
+            <button id="spouseBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="no">No</button>
+          </div>
+
+          <div class="field compact">
+            <span class="field-label" data-text="marginLabel">Safety Margin</span>
+            <div class="seg-row" role="group" aria-label="Safety Margin">
+              <button type="button" class="seg-btn" data-margin="0.85" data-text="margin85">85%</button>
+              <button type="button" class="seg-btn" data-margin="0.9" data-text="margin90">90% Safe</button>
+              <button type="button" class="seg-btn" data-margin="0.95" data-text="margin95">95%</button>
+              <button type="button" class="seg-btn" data-margin="1" data-text="margin100">100%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field compact">
+            <span class="field-label" data-text="generalDepLabel">Dependents (16–18, 23–69)</span>
+            <div class="stepper">
+              <button id="genDepMinus" type="button" aria-label="Decrease general dependents">−</button>
+              <output id="genDepVal" dir="ltr">0</output>
+              <button id="genDepPlus" type="button" aria-label="Increase general dependents">+</button>
+            </div>
+          </div>
+
+          <div class="field compact">
+            <span class="field-label" data-text="specificDepLabel">Dependents (19–22)</span>
+            <div class="stepper">
+              <button id="specDepMinus" type="button" aria-label="Decrease specific dependents">−</button>
+              <output id="specDepVal" dir="ltr">0</output>
+              <button id="specDepPlus" type="button" aria-label="Increase specific dependents">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field compact">
+            <label for="idecoInput" data-text="idecoLabel">iDeCo / Mutual Aid (10k JPY/yr)</label>
+            <input id="idecoInput" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="0">
+          </div>
+
+          <div class="field compact">
+            <label for="mortgageInput" data-text="mortgageLabel">Mortgage Credit (10k JPY/yr)</label>
+            <input id="mortgageInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0">
+          </div>
+        </div>
+
+        <div id="mortgageYearRow" class="field compact" hidden>
+          <span class="field-label" data-text="mortgageYearLabel">Mortgage Tax Filing</span>
+          <button id="mortgageYearBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="mortgageYear2Plus">Year 2+ (One-Stop OK)</button>
+        </div>
+
+        <p id="mortgageNotice" class="warn-note" data-text="mortgageNotice" hidden></p>
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+
+      <section class="card" aria-labelledby="trackerHeading">
+        <div class="card-head-row">
+          <h2 id="trackerHeading" class="card-title" data-text="trackerHeading">2. 5-City One-Stop Tracker</h2>
+          <select id="yearSelect" aria-label="Tax year"></select>
+        </div>
+
+        <form id="addForm" class="add-form" novalidate>
+          <div class="add-inputs">
+            <div class="input-col grow">
+              <label for="cityInput" class="sr-only" data-text="cityLabel">Municipality</label>
+              <input id="cityInput" type="text" list="citySuggestions" autocomplete="off" maxlength="40" placeholder="Municipality">
+              <datalist id="citySuggestions"></datalist>
+            </div>
+            <div class="input-col amount-col">
+              <label for="amountInput" class="sr-only" data-text="amountLabel">Amount (JPY)</label>
+              <input id="amountInput" type="number" inputmode="numeric" min="1000" max="99999999" step="1000" placeholder="15000">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" data-text="addDonation">+ Add Donation</button>
+        </form>
+
+        <div class="checklist-box">
+          <div class="checklist-title" data-text="checklistTitle">Jan 10 One-Stop Paperwork</div>
+          <div class="checklist-items">
+            <label class="check-item"><input id="chkMyNumber" type="checkbox"><span data-text="checkMyNumber">My Number card/doc</span></label>
+            <label class="check-item"><input id="chkId" type="checkbox"><span data-text="checkId">Photo ID copy</span></label>
+            <label class="check-item"><input id="chkDeadline" type="checkbox"><span data-text="checkDeadline">Arrived by Jan 10</span></label>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <p id="emptyTitle"></p>
+          <p class="empty-hint" data-text="emptyHint"></p>
+          <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load Sample</button>
+        </div>
+
+        <ul id="donationList" class="donation-list" aria-label="Donations"></ul>
+
+        <div class="tracker-actions">
+          <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copySummary">Copy Summary</button>
+          <button id="clearListBtn" type="button" class="btn-danger-ghost" data-text="clearList">Clear All</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-top-actions">
+      <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <button id="shareAppBtn" type="button" class="btn-secondary share-btn" data-text="shareApp">Share app link</button>
+    </div>
+
+    <p data-text="helpIntro"></p>
+    <p class="help-block" data-text="helpSectionCalc"></p>
+    <p class="help-block" data-text="helpSectionOneStop"></p>
+    <p class="help-block" data-text="helpSectionDeadline"></p>
+    <p class="help-block" data-text="helpSectionDisclaimer"></p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="jp-furusato.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-furusato&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden></button>
+  </div>
+</body>
+</html>

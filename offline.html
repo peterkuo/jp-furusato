@@ -1,0 +1,2150 @@
+<!doctype html>
+<html lang="ja" data-region="JP">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Furusato Tax Cap &amp; 5-City Tracker (JP) — offline estimator for safe Furusato Nozei donation caps, 5-municipality One-Stop Exception tracking, and Jan 10 deadline countdown.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Furusato Tax Cap &amp; 5-City (JP)">
+  <meta property="og:description" content="Offline Japanese Furusato Nozei safe cap estimator, 5-municipality One-Stop tracker, and Jan 10 mailing countdown.">
+  <title>Furusato Cap &amp; 5-City</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #f0ede4;
+  --ink: #242b26;
+  --ink-soft: #545e57;
+  --accent: #2b4c5e;
+  --accent-ink: #ffffff;
+  --warn: #a84a28;
+  --warn-bg: #fdf1ec;
+  --ok: #2c5e46;
+  --ok-bg: #edf5f0;
+  --line: #dedad0;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 64px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 64rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-inline-end: auto;
+  min-width: 0;
+}
+
+.title-wrap strong {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.byline {
+  opacity: 0.88;
+}
+
+.region-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid #e6c6b8;
+}
+.error-banner[hidden] { display: none; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 12px;
+}
+
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.metric-primary {
+  border-color: #c7d1d6;
+}
+
+.metric-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.metric-value {
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-value-sm {
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.metric-sub {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.metric-sub.is-warn { color: var(--warn); font-weight: 600; }
+.metric-sub.is-ok { color: var(--ok); font-weight: 600; }
+
+.dot-sep { margin-inline: 4px; opacity: 0.6; }
+
+.slots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.slot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: transparent;
+}
+
+.slot.filled { background: var(--accent); }
+.slot.over { background: var(--warn); border-color: var(--warn); }
+
+.status-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-badge.is-warn { background: var(--warn-bg); color: var(--warn); }
+.status-badge.is-ok { background: var(--ok-bg); color: var(--ok); }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field.compact {
+  gap: 6px;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field label, .field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.input-unit-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unit {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+input[type="number"], input[type="text"], select {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 8px 10px;
+  min-height: var(--tap-min);
+  font-variant-numeric: tabular-nums;
+}
+
+.input-unit-wrap input[type="number"] {
+  width: 96px;
+  text-align: right;
+  font-weight: 600;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.preset-row, .seg-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip, .seg-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.chip[aria-pressed="true"], .seg-btn[aria-pressed="true"], .toggle-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.toggle-btn {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.stepper button {
+  min-height: 44px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.stepper output {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.warn-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.warn-note[hidden] { display: none; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-inputs {
+  display: flex;
+  gap: 8px;
+}
+
+.input-col {
+  min-width: 0;
+}
+
+.input-col.grow { flex: 1 1 60%; }
+.input-col.amount-col { flex: 0 1 40%; max-width: 150px; }
+
+.add-inputs input {
+  width: 100%;
+}
+
+.btn-primary {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.btn-secondary {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn-danger-ghost {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--warn);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.checklist-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checklist-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.checklist-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.check-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.empty-state {
+  padding: 18px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.empty-state[hidden] { display: none; }
+.empty-state p { margin: 0; font-size: 0.9rem; }
+.empty-hint { color: var(--ink-soft); font-size: 0.82rem; }
+
+.donation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.donation-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.donation-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.donation-city {
+  font-weight: 700;
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+
+.donation-amount {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-cycle {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.status-cycle[data-status="submitted"] {
+  background: #edf2f6;
+  border-color: #b7c8d6;
+  color: var(--accent);
+}
+
+.status-cycle[data-status="done"] {
+  background: var(--ok-bg);
+  border-color: #b7d6c5;
+  color: var(--ok);
+}
+
+.delete-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+}
+
+.tracker-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+.tracker-actions button { flex: 1; }
+
+#yearSelect {
+  min-width: 88px;
+  font-weight: 600;
+}
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+
+.dialog-top-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  white-space: nowrap;
+}
+
+.share-btn {
+  width: 100%;
+  background: var(--surface);
+}
+
+.help-block {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0.5rem 0;
+}
+
+h3 { margin-bottom: 0.25rem; }
+p { margin-top: 0.25rem; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-alt);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; pointer-events: auto; }
+#toastUndo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff22;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+#toastUndo[hidden] { display: none; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr 1fr; }
+  .metric-primary { grid-column: 1 / -1; }
+  .workspace { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .hero { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .add-inputs { flex-direction: column; }
+  .input-col.amount-col { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-wrap">
+        <strong id="appTitle" data-text="appTitle">Furusato Cap &amp; 5-City</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <span class="region-tag" data-text="regionBadge">Japan Tax Rule (JP)</span>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="recoverMessage">A display error occurred. Your data is safe locally.</span>
+      <button id="recoverBtn" type="button" data-text="recoverBtn">Reload</button>
+    </div>
+
+    <section class="hero" aria-label="Summary">
+      <article class="metric metric-primary">
+        <div class="metric-label" data-text="safeCapLabel">Safe Recommended Cap</div>
+        <output id="safeCapOut" class="metric-value" dir="ltr">¥0</output>
+        <div class="metric-sub">
+          <span><span data-text="theoreticalLabel">Theoretical Cap</span> <b id="theoreticalOut" dir="ltr">¥0</b></span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span><span id="remainingLabelText" data-text="remainingLabel">Remaining Budget</span> <b id="remainingOut" dir="ltr">¥0</b></span>
+        </div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-label" data-text="citiesLabel">One-Stop Cities</div>
+        <div class="metric-row">
+          <output id="cityCountOut" class="metric-value-sm" dir="ltr">0 / 5</output>
+          <div id="citySlots" class="slots" aria-hidden="true">
+            <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+          </div>
+        </div>
+        <div id="cityStatusText" class="metric-sub"></div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-label" data-text="deadlineLabel">Jan 10 Deadline</div>
+        <div class="metric-row">
+          <output id="countdownOut" class="metric-value-sm" dir="ltr">--</output>
+          <span id="pendingMailBadge" class="status-badge"></span>
+        </div>
+        <div id="deadlineSub" class="metric-sub"></div>
+      </article>
+    </section>
+
+    <div class="workspace">
+      <section class="card" aria-labelledby="calcHeading">
+        <h2 id="calcHeading" class="card-title" data-text="calcHeading">1. Safe Cap Estimator</h2>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="salaryInput" data-text="salaryLabel">Gross Annual Salary (10k JPY)</label>
+            <span class="input-unit-wrap">
+              <input id="salaryInput" type="number" inputmode="decimal" min="0" max="10000" step="10" value="500">
+              <span class="unit" data-text="salaryUnit">0k JPY</span>
+            </span>
+          </div>
+          <input id="salaryRange" type="range" min="150" max="2000" step="10" value="500" aria-label="Gross Annual Salary slider">
+          <div class="preset-row" role="group" aria-label="Salary presets">
+            <button type="button" class="chip" data-salary="300" data-text="preset300">3M</button>
+            <button type="button" class="chip" data-salary="500" data-text="preset500">5M</button>
+            <button type="button" class="chip" data-salary="700" data-text="preset700">7M</button>
+            <button type="button" class="chip" data-salary="1000" data-text="preset1000">10M</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field compact">
+            <span class="field-label" data-text="spouseLabel">Spouse Deduction</span>
+            <button id="spouseBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="no">No</button>
+          </div>
+
+          <div class="field compact">
+            <span class="field-label" data-text="marginLabel">Safety Margin</span>
+            <div class="seg-row" role="group" aria-label="Safety Margin">
+              <button type="button" class="seg-btn" data-margin="0.85" data-text="margin85">85%</button>
+              <button type="button" class="seg-btn" data-margin="0.9" data-text="margin90">90% Safe</button>
+              <button type="button" class="seg-btn" data-margin="0.95" data-text="margin95">95%</button>
+              <button type="button" class="seg-btn" data-margin="1" data-text="margin100">100%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field compact">
+            <span class="field-label" data-text="generalDepLabel">Dependents (16–18, 23–69)</span>
+            <div class="stepper">
+              <button id="genDepMinus" type="button" aria-label="Decrease general dependents">−</button>
+              <output id="genDepVal" dir="ltr">0</output>
+              <button id="genDepPlus" type="button" aria-label="Increase general dependents">+</button>
+            </div>
+          </div>
+
+          <div class="field compact">
+            <span class="field-label" data-text="specificDepLabel">Dependents (19–22)</span>
+            <div class="stepper">
+              <button id="specDepMinus" type="button" aria-label="Decrease specific dependents">−</button>
+              <output id="specDepVal" dir="ltr">0</output>
+              <button id="specDepPlus" type="button" aria-label="Increase specific dependents">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field compact">
+            <label for="idecoInput" data-text="idecoLabel">iDeCo / Mutual Aid (10k JPY/yr)</label>
+            <input id="idecoInput" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="0">
+          </div>
+
+          <div class="field compact">
+            <label for="mortgageInput" data-text="mortgageLabel">Mortgage Credit (10k JPY/yr)</label>
+            <input id="mortgageInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0">
+          </div>
+        </div>
+
+        <div id="mortgageYearRow" class="field compact" hidden>
+          <span class="field-label" data-text="mortgageYearLabel">Mortgage Tax Filing</span>
+          <button id="mortgageYearBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="mortgageYear2Plus">Year 2+ (One-Stop OK)</button>
+        </div>
+
+        <p id="mortgageNotice" class="warn-note" data-text="mortgageNotice" hidden></p>
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+
+      <section class="card" aria-labelledby="trackerHeading">
+        <div class="card-head-row">
+          <h2 id="trackerHeading" class="card-title" data-text="trackerHeading">2. 5-City One-Stop Tracker</h2>
+          <select id="yearSelect" aria-label="Tax year"></select>
+        </div>
+
+        <form id="addForm" class="add-form" novalidate>
+          <div class="add-inputs">
+            <div class="input-col grow">
+              <label for="cityInput" class="sr-only" data-text="cityLabel">Municipality</label>
+              <input id="cityInput" type="text" list="citySuggestions" autocomplete="off" maxlength="40" placeholder="Municipality">
+              <datalist id="citySuggestions"></datalist>
+            </div>
+            <div class="input-col amount-col">
+              <label for="amountInput" class="sr-only" data-text="amountLabel">Amount (JPY)</label>
+              <input id="amountInput" type="number" inputmode="numeric" min="1000" max="99999999" step="1000" placeholder="15000">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" data-text="addDonation">+ Add Donation</button>
+        </form>
+
+        <div class="checklist-box">
+          <div class="checklist-title" data-text="checklistTitle">Jan 10 One-Stop Paperwork</div>
+          <div class="checklist-items">
+            <label class="check-item"><input id="chkMyNumber" type="checkbox"><span data-text="checkMyNumber">My Number card/doc</span></label>
+            <label class="check-item"><input id="chkId" type="checkbox"><span data-text="checkId">Photo ID copy</span></label>
+            <label class="check-item"><input id="chkDeadline" type="checkbox"><span data-text="checkDeadline">Arrived by Jan 10</span></label>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <p id="emptyTitle"></p>
+          <p class="empty-hint" data-text="emptyHint"></p>
+          <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load Sample</button>
+        </div>
+
+        <ul id="donationList" class="donation-list" aria-label="Donations"></ul>
+
+        <div class="tracker-actions">
+          <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copySummary">Copy Summary</button>
+          <button id="clearListBtn" type="button" class="btn-danger-ghost" data-text="clearList">Clear All</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-top-actions">
+      <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <button id="shareAppBtn" type="button" class="btn-secondary share-btn" data-text="shareApp">Share app link</button>
+    </div>
+
+    <p data-text="helpIntro"></p>
+    <p class="help-block" data-text="helpSectionCalc"></p>
+    <p class="help-block" data-text="helpSectionOneStop"></p>
+    <p class="help-block" data-text="helpSectionDeadline"></p>
+    <p class="help-block" data-text="helpSectionDisclaimer"></p>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-furusato&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden></button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Hard region-locked JP tax tool: UI supports target native (ja) + English (en).
+// All unsupported browser locales fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Furusato Cap & 5-City",
+    "regionBadge": "Japan Tax Rule (JP)",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "shareApp": "Share app link",
+    "shareSuccess": "App link copied",
+    "shareText": "Furusato Tax Cap & 5-City Tracker (JP) — offline estimation & One-Stop tracker",
+    "safeCapLabel": "Safe Recommended Cap",
+    "theoreticalLabel": "Theoretical Cap",
+    "remainingLabel": "Remaining Budget",
+    "overCapLabel": "Over safe cap by",
+    "citiesLabel": "One-Stop Cities",
+    "citiesUnit": "cities",
+    "citiesOk": "One-Stop OK ({n} left)",
+    "citiesFull": "5-city limit reached (repeat cities ok)",
+    "citiesOver": "6+ cities: Tax Return required",
+    "deadlineLabel": "Jan 10 Deadline",
+    "daysLeft": "{d}d left",
+    "deadlineToday": "Due today",
+    "deadlineSub": "{year} donations · Due {date} (arrived)",
+    "pendingMail": "{n} pending",
+    "allFiled": "All submitted",
+    "calcHeading": "1. Safe Cap Estimator",
+    "salaryLabel": "Gross Annual Salary (10k JPY)",
+    "salaryUnit": "0k JPY",
+    "preset300": "3M",
+    "preset500": "5M",
+    "preset700": "7M",
+    "preset1000": "10M",
+    "spouseLabel": "Spouse Deduction",
+    "yes": "Yes",
+    "no": "No",
+    "generalDepLabel": "Dependents (16–18, 23–69)",
+    "specificDepLabel": "Dependents (19–22)",
+    "idecoLabel": "iDeCo / Mutual Aid (10k JPY/yr)",
+    "mortgageLabel": "Mortgage Credit (10k JPY/yr)",
+    "mortgageYearLabel": "Mortgage Tax Filing",
+    "mortgageYear2Plus": "Year 2+ (One-Stop OK)",
+    "mortgageYear1": "Year 1 (Tax Return)",
+    "marginLabel": "Safety Margin",
+    "margin85": "85%",
+    "margin90": "90% Safe",
+    "margin95": "95%",
+    "margin100": "100%",
+    "mortgageNotice": "Mortgage credit may lower your effective cap. Year 1 requires a Tax Return (Kakutei Shinkoku).",
+    "disclaimer": "Local estimation only based on 2025/2026 standard brackets (~15% estimated social insurance). Not formal tax or legal advice; verify with your withholding slip (Gensen Choshuhyo) or local tax office.",
+    "trackerHeading": "2. 5-City One-Stop Tracker",
+    "cityPlaceholder": "Municipality (e.g. Monbetsu)",
+    "cityLabel": "Municipality",
+    "amountLabel": "Amount (JPY)",
+    "amountPlaceholder": "15000",
+    "yearLabel": "Year",
+    "addDonation": "+ Add Donation",
+    "invalidInput": "Enter a municipality name and valid amount.",
+    "emptyTitle": "No donations logged for {year} yet.",
+    "emptyHint": "Log each municipality once or multiple times — unique cities are counted automatically.",
+    "loadSample": "Load Sample",
+    "copySummary": "Copy Summary",
+    "clearList": "Clear All",
+    "clearedToast": "List cleared",
+    "deletedToast": "Removed {city}",
+    "undo": "Undo",
+    "copiedToast": "Summary copied",
+    "statusPending": "Pending",
+    "statusSubmitted": "Submitted",
+    "statusDone": "Accepted",
+    "checklistTitle": "Jan 10 One-Stop Paperwork",
+    "checkMyNumber": "My Number card/doc",
+    "checkId": "Photo ID copy (if mailed)",
+    "checkDeadline": "Arrived by Jan 10 (or online)",
+    "deleteItem": "Delete",
+    "summaryHeader": "Furusato Nozei Summary ({year})",
+    "summaryCities": "Unique cities: {c} / 5",
+    "summaryTotal": "Total donated: JPY {total} (Safe cap: JPY {cap})",
+    "recoverMessage": "A display error occurred. Your data is safe locally.",
+    "recoverBtn": "Reload",
+    "helpIntro": "Designed for Japan Furusato Nozei taxpayers. Everything runs 100% locally in your browser with zero server uploads.",
+    "helpSectionCalc": "Cap Estimator: Enter salary in 10,000 JPY units (e.g. 500 = ¥5,000,000), dependents, iDeCo, and mortgage credit. Keep the default 90% safety margin to avoid overshooting due to bonus or deduction changes.",
+    "helpSectionOneStop": "5-City Rule: One-Stop Exception allows unlimited donations across up to 5 unique municipalities per year. Logging a 6th unique city automatically flags that a Tax Return (確定申告) is needed.",
+    "helpSectionDeadline": "Jan 10 Deadline: Applications (paper postmark-not-enough: must arrive by Jan 10, or online by 23:59) are tracked with a live countdown.",
+    "helpSectionDisclaimer": "Tax Disclaimer: Calculations use 2025/2026 standard salary & resident tax formulas with estimated ~15% social insurance. Not tax/legal advice.",
+    "preferencesTitle": "Preferences",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "ふるさと納税上限＆5団体表",
+    "regionBadge": "日本国内税制向け (JP)",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方・設定",
+    "close": "閉じる",
+    "shareApp": "アプリリンクを共有",
+    "shareSuccess": "リンクをコピーしました",
+    "shareText": "ふるさと納税上限＆5団体表（JP）— オフライン試算＆ワンストップ管理",
+    "safeCapLabel": "安全目安上限",
+    "theoreticalLabel": "理論上限",
+    "remainingLabel": "残り寄付枠",
+    "overCapLabel": "目安超過",
+    "citiesLabel": "ワンストップ自治体数",
+    "citiesUnit": "自治体",
+    "citiesOk": "特例対象（あと{n}自治体）",
+    "citiesFull": "5自治体ちょうど（同一自治体は追加可）",
+    "citiesOver": "6自治体以上：確定申告が必要です",
+    "deadlineLabel": "1月10日 必着まで",
+    "daysLeft": "あと {d} 日",
+    "deadlineToday": "本日締切",
+    "deadlineSub": "{year}年分 · {date} 必着",
+    "pendingMail": "未申請 {n}件",
+    "allFiled": "すべて申請済",
+    "calcHeading": "1. 安全上限シミュレーター",
+    "salaryLabel": "給与年収（万円）",
+    "salaryUnit": "万円",
+    "preset300": "300万",
+    "preset500": "500万",
+    "preset700": "700万",
+    "preset1000": "1000万",
+    "spouseLabel": "配偶者控除",
+    "yes": "あり",
+    "no": "なし",
+    "generalDepLabel": "一般扶養（16–18 / 23–69歳）",
+    "specificDepLabel": "特定扶養（19–22歳）",
+    "idecoLabel": "iDeCo等 年間掛金（万円）",
+    "mortgageLabel": "住宅ローン控除 年間額（万円）",
+    "mortgageYearLabel": "住宅ローン控除の年次",
+    "mortgageYear2Plus": "2年目以降（特例可）",
+    "mortgageYear1": "1年目（要確定申告）",
+    "marginLabel": "安全マージン",
+    "margin85": "85%",
+    "margin90": "90% 推奨",
+    "margin95": "95%",
+    "margin100": "100%",
+    "mortgageNotice": "住宅ローン控除併用時は上限が下がる場合があります。1年目は確定申告が必要です。",
+    "disclaimer": "※本試算は2025/2026年税制目安に基づく本機参考値です（社会保険料約15%概算等）。正式な税務・法的助言ではありません。源泉徴収票や自治体・税務署の公式案内をご確認ください。",
+    "trackerHeading": "2. 寄付＆5自治体リスト",
+    "cityPlaceholder": "自治体名（例：北海道紋別市）",
+    "cityLabel": "自治体名",
+    "amountLabel": "寄付額（円）",
+    "amountPlaceholder": "15000",
+    "yearLabel": "年分",
+    "addDonation": "+ 寄付を追加",
+    "invalidInput": "自治体名と正しい寄付額を入力してください。",
+    "emptyTitle": "{year}年分の寄付はまだ記録されていません。",
+    "emptyHint": "同じ自治体への複数回寄付は自動で「1自治体」として集計されます。",
+    "loadSample": "サンプル読込",
+    "copySummary": "サマリーコピー",
+    "clearList": "全消去",
+    "clearedToast": "リストを消去しました",
+    "deletedToast": "{city} を削除しました",
+    "undo": "元に戻す",
+    "copiedToast": "サマリーをコピーしました",
+    "statusPending": "未申請",
+    "statusSubmitted": "申請済",
+    "statusDone": "受付完了",
+    "checklistTitle": "1/10 ワンストップ提出チェック",
+    "checkMyNumber": "マイナンバー確認書類",
+    "checkId": "本人確認書類（郵送時）",
+    "checkDeadline": "1月10日必着（オンライン申請含む）",
+    "deleteItem": "削除",
+    "summaryHeader": "ふるさと納税サマリー（{year}年分）",
+    "summaryCities": "自治体数: {c} / 5",
+    "summaryTotal": "寄付合計: ¥{total}（安全目安: ¥{cap}）",
+    "recoverMessage": "表示エラーが発生しました。保存データは端末内に残っています。",
+    "recoverBtn": "再読み込み",
+    "helpIntro": "日本のふるさと納税向けツールです。入力内容は外部送信されず、100%お使いの端末内にのみ保存されます。",
+    "helpSectionCalc": "上限試算：年収（万円）、扶養人数、iDeCo、住宅ローン控除を入力します。賞与や控除の誤差を防ぐため、初期値「90% 安全枠」のまま利用するのが安心です。",
+    "helpSectionOneStop": "5自治体ルール：ワンストップ特例は年間5自治体以内が条件です（同じ自治体への複数回寄付は1自治体扱い）。6自治体以上になると確定申告が必要と自動で警告します。",
+    "helpSectionDeadline": "1月10日必着：郵送（当日消印不可・必着）またはオンライン申請の締切までの残り日数を自動でカウントダウンします。",
+    "helpSectionDisclaimer": "免責事項：2025/2026年税制および社会保険料概算（約15%）に基づく参考値であり、正式な税務・法律上の助言ではありません。",
+    "preferencesTitle": "設定",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "すでに最新版です。",
+    "updated": "新版を保存しました。次回起動時に反映されます。",
+    "updateFailed": "更新に失敗しました。接続を確認して再試行してください。"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Japanese Furusato Nozei cap & One-Stop 5-municipality pure calculation module.
+// Based on 2025/2026 (Reiwa 7/8) standard salary income deduction & tax brackets.
+
+const SALARY_DEDUCTION_FLOOR = 650000;
+const RESIDENT_BASIC_DEDUCTION = 430000;
+const RESIDENT_TAX_RATE = 0.10;
+const RESIDENT_ADJUSTMENT_CREDIT = 2500;
+const RECONSTRUCTION_RATE = 1.021;
+const MORTGAGE_RESIDENT_CAP = 97500;
+const SELF_BURDEN_YEN = 2000;
+const ONESTOP_MAX_CITIES = 5;
+
+function clampInt(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function calcSalaryDeduction(salaryYen) {
+  if (salaryYen <= 0) return 0;
+  if (salaryYen <= 1900000) return Math.min(salaryYen, SALARY_DEDUCTION_FLOOR);
+  if (salaryYen <= 3600000) return Math.floor(salaryYen * 0.3 + 80000);
+  if (salaryYen <= 6600000) return Math.floor(salaryYen * 0.2 + 440000);
+  if (salaryYen <= 8500000) return Math.floor(salaryYen * 0.1 + 1100000);
+  return 1950000;
+}
+
+function estimateSocialInsurance(salaryYen) {
+  if (salaryYen <= 0) return 0;
+  // Standard health + pension (~14.7%) up to pension cap (7.8M), then health+emp (~5.5%) up to 16.68M, then emp (0.55%).
+  const tier1 = Math.min(salaryYen, 7800000) * 0.147;
+  const tier2 = Math.max(0, Math.min(salaryYen, 16680000) - 7800000) * 0.055;
+  const tier3 = Math.max(0, salaryYen - 16680000) * 0.0055;
+  return Math.floor(tier1 + tier2 + tier3);
+}
+
+function calcIncomeBasicDeduction(totalIncome) {
+  // 2025/2026 Reiwa 7/8 basic deduction schedule for income tax.
+  if (totalIncome <= 1320000) return 950000;
+  if (totalIncome <= 3360000) return 880000;
+  if (totalIncome <= 4890000) return 680000;
+  if (totalIncome <= 6550000) return 630000;
+  if (totalIncome <= 23500000) return 580000;
+  if (totalIncome <= 24000000) return 480000;
+  if (totalIncome <= 24500000) return 320000;
+  if (totalIncome <= 25000000) return 160000;
+  return 0;
+}
+
+function calcSpouseDeduction(totalIncome) {
+  if (totalIncome > 10000000) return { income: 0, resident: 0 };
+  if (totalIncome > 9500000) return { income: 130000, resident: 110000 };
+  if (totalIncome > 9000000) return { income: 260000, resident: 220000 };
+  return { income: 380000, resident: 330000 };
+}
+
+function incomeTaxBracket(taxableIncome) {
+  if (taxableIncome <= 0) return { rate: 0, deduction: 0 };
+  if (taxableIncome <= 1949000) return { rate: 0.05, deduction: 0 };
+  if (taxableIncome <= 3299000) return { rate: 0.10, deduction: 97500 };
+  if (taxableIncome <= 6949000) return { rate: 0.20, deduction: 427500 };
+  if (taxableIncome <= 8999000) return { rate: 0.23, deduction: 636000 };
+  if (taxableIncome <= 17999000) return { rate: 0.33, deduction: 1536000 };
+  if (taxableIncome <= 39999000) return { rate: 0.40, deduction: 2796000 };
+  return { rate: 0.45, deduction: 4796000 };
+}
+
+function calcFurusatoCap(rawInput = {}) {
+  const salaryYen = clampInt(rawInput.salaryYen ?? 5000000, 0, 100000000);
+  const hasSpouse = Boolean(rawInput.hasSpouse);
+  const generalDeps = clampInt(rawInput.generalDeps ?? 0, 0, 10);
+  const specificDeps = clampInt(rawInput.specificDeps ?? 0, 0, 10);
+  const idecoYen = clampInt(rawInput.idecoYen ?? 0, 0, 1000000);
+  const mortgageYen = clampInt(rawInput.mortgageYen ?? 0, 0, 1000000);
+  const mortgageFirstYear = Boolean(rawInput.mortgageFirstYear);
+  const safetyRatio = [0.85, 0.9, 0.95, 1].includes(Number(rawInput.safetyRatio))
+    ? Number(rawInput.safetyRatio)
+    : 0.9;
+
+  if (salaryYen <= 1000000) {
+    return {
+      salaryYen,
+      theoreticalCap: 0,
+      safeCap: 0,
+      safetyRatio,
+      residentLevy: 0,
+      marginalRate: 0,
+      mortgageReduced: false,
+      needsTaxReturnForMortgage: mortgageYen > 0 && mortgageFirstYear
+    };
+  }
+
+  const salaryDeduction = calcSalaryDeduction(salaryYen);
+  const salaryIncome = Math.max(0, salaryYen - salaryDeduction);
+  const socialIns = estimateSocialInsurance(salaryYen);
+  const spouse = hasSpouse ? calcSpouseDeduction(salaryIncome) : { income: 0, resident: 0 };
+
+  const incomeBasic = calcIncomeBasicDeduction(salaryIncome);
+  const incomeDeps = generalDeps * 380000 + specificDeps * 630000;
+  const residentDeps = generalDeps * 330000 + specificDeps * 450000;
+
+  const incomeTaxableRaw = Math.max(
+    0,
+    salaryIncome - socialIns - incomeBasic - spouse.income - incomeDeps - idecoYen
+  );
+  const incomeTaxable = Math.floor(incomeTaxableRaw / 1000) * 1000;
+
+  const residentTaxableRaw = Math.max(
+    0,
+    salaryIncome - socialIns - RESIDENT_BASIC_DEDUCTION - spouse.resident - residentDeps - idecoYen
+  );
+  const residentTaxable = Math.floor(residentTaxableRaw / 1000) * 1000;
+
+  const residentLevyBeforeMortgage = Math.max(
+    0,
+    Math.floor(residentTaxable * RESIDENT_TAX_RATE) - RESIDENT_ADJUSTMENT_CREDIT
+  );
+
+  if (residentLevyBeforeMortgage <= 0) {
+    return {
+      salaryYen,
+      theoreticalCap: 0,
+      safeCap: 0,
+      safetyRatio,
+      residentLevy: 0,
+      marginalRate: 0,
+      mortgageReduced: false,
+      needsTaxReturnForMortgage: mortgageYen > 0 && mortgageFirstYear
+    };
+  }
+
+  const bracket = incomeTaxBracket(incomeTaxable);
+  const incomeTaxBeforeMortgage = Math.max(
+    0,
+    Math.floor((incomeTaxable * bracket.rate - bracket.deduction) * RECONSTRUCTION_RATE)
+  );
+
+  let effectiveCap = Math.floor(
+    (residentLevyBeforeMortgage * 0.2) / (0.9 - bracket.rate * RECONSTRUCTION_RATE) + SELF_BURDEN_YEN
+  );
+
+  let mortgageReduced = false;
+  if (mortgageYen > 0) {
+    const unusedIncomeMortgage = Math.max(0, mortgageYen - incomeTaxBeforeMortgage);
+    const mortgageOnResident = Math.min(
+      unusedIncomeMortgage,
+      MORTGAGE_RESIDENT_CAP,
+      Math.floor(residentTaxable * 0.05)
+    );
+    const remainingResidentLevy = Math.max(0, residentLevyBeforeMortgage - mortgageOnResident);
+
+    if (mortgageFirstYear) {
+      // Under Kakutei Shinkoku, Furusato lowers income taxable first; if mortgage already consumes
+      // income tax + the 97.5k resident cap, extra Furusato shifts unused mortgage out of credit range.
+      const maxTaxCreditAvailable = incomeTaxBeforeMortgage + mortgageOnResident;
+      if (mortgageYen >= maxTaxCreditAvailable && bracket.rate > 0) {
+        const safeCeilingByMortgage = Math.max(
+          0,
+          Math.floor(remainingResidentLevy / (1 - bracket.rate * RECONSTRUCTION_RATE)) + SELF_BURDEN_YEN
+        );
+        if (safeCeilingByMortgage < effectiveCap) {
+          effectiveCap = safeCeilingByMortgage;
+          mortgageReduced = true;
+        }
+      } else if (remainingResidentLevy + SELF_BURDEN_YEN < effectiveCap) {
+        effectiveCap = Math.max(0, remainingResidentLevy + SELF_BURDEN_YEN);
+        mortgageReduced = true;
+      }
+    } else {
+      // One-Stop Exception: 100% credited from resident tax, capped by remaining resident tax.
+      const maxByRemaining = remainingResidentLevy > 0 ? remainingResidentLevy + SELF_BURDEN_YEN : 0;
+      if (maxByRemaining < effectiveCap) {
+        effectiveCap = maxByRemaining;
+        mortgageReduced = true;
+      }
+    }
+  }
+
+  const theoreticalCap = effectiveCap <= SELF_BURDEN_YEN ? 0 : Math.floor(effectiveCap / 1000) * 1000;
+  const safeCap = theoreticalCap <= SELF_BURDEN_YEN
+    ? 0
+    : Math.max(0, Math.floor((theoreticalCap * safetyRatio) / 1000) * 1000);
+
+  return {
+    salaryYen,
+    theoreticalCap,
+    safeCap,
+    safetyRatio,
+    residentLevy: residentLevyBeforeMortgage,
+    marginalRate: bracket.rate,
+    mortgageReduced,
+    needsTaxReturnForMortgage: mortgageYen > 0 && mortgageFirstYear
+  };
+}
+
+function normalizeCityName(name) {
+  return String(name ?? '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function summarizeDonations(donations = [], taxYear = null) {
+  const list = Array.isArray(donations) ? donations : [];
+  const filtered = taxYear == null
+    ? list
+    : list.filter(item => Number(item?.year) === Number(taxYear));
+
+  const cityMap = new Map();
+  let totalAmount = 0;
+  let pendingCount = 0;
+  let submittedCount = 0;
+  let completedCount = 0;
+
+  for (const item of filtered) {
+    if (!item || typeof item !== 'object') continue;
+    const city = normalizeCityName(item.city);
+    const amount = Math.max(0, Math.round(Number(item.amount) || 0));
+    const status = ['pending', 'submitted', 'done'].includes(item.status) ? item.status : 'pending';
+    totalAmount += amount;
+    if (status === 'pending') pendingCount++;
+    else if (status === 'submitted') submittedCount++;
+    else completedCount++;
+
+    if (city) {
+      const key = city.toLowerCase();
+      const prev = cityMap.get(key) || { name: city, count: 0, amount: 0, pending: 0 };
+      prev.count += 1;
+      prev.amount += amount;
+      if (status === 'pending') prev.pending += 1;
+      cityMap.set(key, prev);
+    }
+  }
+
+  const cities = [...cityMap.values()];
+  const uniqueCities = cities.length;
+  return {
+    donationCount: filtered.length,
+    totalAmount,
+    uniqueCities,
+    remainingSlots: Math.max(0, ONESTOP_MAX_CITIES - uniqueCities),
+    overOneStopLimit: uniqueCities > ONESTOP_MAX_CITIES,
+    pendingCount,
+    submittedCount,
+    completedCount,
+    cities
+  };
+}
+
+function getDeadlineCountdown(now = new Date()) {
+  const d = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+  const y = d.getFullYear();
+  const m = d.getMonth();
+  const day = d.getDate();
+  const inEarlyJan = m === 0 && day <= 10;
+  const targetYear = inEarlyJan ? y : y + 1;
+  const donationYear = targetYear - 1;
+  const todayMidnight = Date.UTC(y, m, day);
+  const targetMidnight = Date.UTC(targetYear, 0, 10);
+  const daysLeft = Math.max(0, Math.round((targetMidnight - todayMidnight) / 86400000));
+  return {
+    donationYear,
+    deadlineYear: targetYear,
+    deadlineLabel: `${targetYear}-01-10`,
+    daysLeft,
+    isUrgent: daysLeft <= 20
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    ONESTOP_MAX_CITIES,
+    calcSalaryDeduction,
+    calcFurusatoCap,
+    normalizeCityName,
+    summarizeDonations,
+    getDeadlineCountdown
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_STORAGE_KEY = 'jp-furusato.language';
+const DATA_STORAGE_KEY = 'jp-furusato.data.v1';
+const SCHEMA_VERSION = 1;
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
+let toastTimer = 0;
+let pendingUndoFn = null;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  pendingUndoFn = null;
+  if (toastUndo) toastUndo.hidden = true;
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1800, undoLabel = '', onUndo = null) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (toastUndo && typeof onUndo === 'function' && undoLabel) {
+    pendingUndoFn = onUndo;
+    toastUndo.textContent = undoLabel;
+    toastUndo.hidden = false;
+  } else if (toastUndo) {
+    pendingUndoFn = null;
+    toastUndo.hidden = true;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = pendingUndoFn;
+    hideToast();
+    if (typeof fn === 'function') fn();
+  };
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_STORAGE_KEY)); } catch {}
+el('version').textContent = RELEASE + ' · Beta';
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function defaultState() {
+  const deadline = getDeadlineCountdown(new Date());
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    activeYear: deadline.donationYear,
+    calc: {
+      salaryMan: 500,
+      hasSpouse: false,
+      generalDeps: 0,
+      specificDeps: 0,
+      idecoMan: 0,
+      mortgageMan: 0,
+      mortgageFirstYear: false,
+      safetyRatio: 0.9
+    },
+    checklist: {
+      myNumber: false,
+      idDoc: false,
+      deadline: false
+    },
+    donations: []
+  };
+}
+
+function sanitizeState(raw) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  const c = raw.calc && typeof raw.calc === 'object' ? raw.calc : {};
+  base.activeYear = Number.isInteger(Number(raw.activeYear)) && Number(raw.activeYear) >= 2020 && Number(raw.activeYear) <= 2100
+    ? Number(raw.activeYear)
+    : base.activeYear;
+  base.calc = {
+    salaryMan: Math.min(10000, Math.max(0, Number(c.salaryMan) || 0)),
+    hasSpouse: Boolean(c.hasSpouse),
+    generalDeps: Math.min(10, Math.max(0, Math.round(Number(c.generalDeps) || 0))),
+    specificDeps: Math.min(10, Math.max(0, Math.round(Number(c.specificDeps) || 0))),
+    idecoMan: Math.min(100, Math.max(0, Number(c.idecoMan) || 0)),
+    mortgageMan: Math.min(100, Math.max(0, Number(c.mortgageMan) || 0)),
+    mortgageFirstYear: Boolean(c.mortgageFirstYear),
+    safetyRatio: [0.85, 0.9, 0.95, 1].includes(Number(c.safetyRatio)) ? Number(c.safetyRatio) : 0.9
+  };
+  const chk = raw.checklist && typeof raw.checklist === 'object' ? raw.checklist : {};
+  base.checklist = {
+    myNumber: Boolean(chk.myNumber),
+    idDoc: Boolean(chk.idDoc),
+    deadline: Boolean(chk.deadline)
+  };
+  if (Array.isArray(raw.donations)) {
+    base.donations = raw.donations
+      .filter(d => d && typeof d === 'object' && normalizeCityName(d.city) && Number(d.amount) > 0)
+      .slice(0, 200)
+      .map(d => ({
+        id: String(d.id || Math.random().toString(36).slice(2, 10)),
+        city: normalizeCityName(d.city).slice(0, 40),
+        amount: Math.min(99999999, Math.max(1, Math.round(Number(d.amount)))),
+        year: Number.isInteger(Number(d.year)) ? Number(d.year) : base.activeYear,
+        status: ['pending', 'submitted', 'done'].includes(d.status) ? d.status : 'pending'
+      }));
+  }
+  return base;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(DATA_STORAGE_KEY);
+    if (!raw) return defaultState();
+    return sanitizeState(JSON.parse(raw));
+  } catch {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+let lastDeletedSnapshot = null;
+
+function saveState() {
+  try {
+    localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tDict() {
+  return messages[currentLang()] || messages.en;
+}
+
+function formatYen(amount) {
+  return '¥' + Math.round(amount).toLocaleString('en-US');
+}
+
+function fmt(template, vars) {
+  let out = String(template || '');
+  for (const [k, v] of Object.entries(vars)) out = out.replaceAll('{' + k + '}', String(v));
+  return out;
+}
+
+function initYearOptions() {
+  const select = el('yearSelect');
+  if (!select) return;
+  const deadline = getDeadlineCountdown(new Date());
+  const years = new Set([deadline.donationYear - 1, deadline.donationYear, deadline.donationYear + 1, state.activeYear]);
+  for (const d of state.donations) years.add(d.year);
+  const sorted = [...years].sort((a, b) => b - a);
+  select.replaceChildren();
+  for (const y of sorted) {
+    select.add(new Option(String(y), String(y)));
+  }
+  select.value = String(state.activeYear);
+}
+
+function renderAll() {
+  const t = tDict();
+
+  // Sync calculator controls
+  el('salaryInput').value = String(state.calc.salaryMan);
+  el('salaryRange').value = String(Math.min(2000, Math.max(150, state.calc.salaryMan)));
+  el('idecoInput').value = String(state.calc.idecoMan);
+  el('mortgageInput').value = String(state.calc.mortgageMan);
+  el('genDepVal').textContent = String(state.calc.generalDeps);
+  el('specDepVal').textContent = String(state.calc.specificDeps);
+
+  const spouseBtn = el('spouseBtn');
+  spouseBtn.setAttribute('aria-pressed', String(state.calc.hasSpouse));
+  spouseBtn.textContent = state.calc.hasSpouse ? t.yes : t.no;
+
+  const hasMortgage = state.calc.mortgageMan > 0;
+  el('mortgageYearRow').hidden = !hasMortgage;
+  el('mortgageNotice').hidden = !hasMortgage;
+  const mBtn = el('mortgageYearBtn');
+  mBtn.setAttribute('aria-pressed', String(state.calc.mortgageFirstYear));
+  mBtn.textContent = state.calc.mortgageFirstYear ? t.mortgageYear1 : t.mortgageYear2Plus;
+
+  for (const btn of document.querySelectorAll('.chip[data-salary]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.salary) === state.calc.salaryMan));
+  }
+  for (const btn of document.querySelectorAll('.seg-btn[data-margin]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.margin) === state.calc.safetyRatio));
+  }
+
+  // Compute Cap & Donations Summary
+  const cap = calcFurusatoCap({
+    salaryYen: state.calc.salaryMan * 10000,
+    hasSpouse: state.calc.hasSpouse,
+    generalDeps: state.calc.generalDeps,
+    specificDeps: state.calc.specificDeps,
+    idecoYen: state.calc.idecoMan * 10000,
+    mortgageYen: state.calc.mortgageMan * 10000,
+    mortgageFirstYear: state.calc.mortgageFirstYear,
+    safetyRatio: state.calc.safetyRatio
+  });
+  const summary = summarizeDonations(state.donations, state.activeYear);
+  const deadline = getDeadlineCountdown(new Date());
+
+  // Hero Cap
+  el('safeCapOut').textContent = formatYen(cap.safeCap);
+  el('theoreticalOut').textContent = formatYen(cap.theoreticalCap);
+  const diff = cap.safeCap - summary.totalAmount;
+  const remLabel = el('remainingLabelText');
+  const remOut = el('remainingOut');
+  if (diff >= 0) {
+    remLabel.textContent = t.remainingLabel;
+    remOut.textContent = formatYen(diff);
+    remOut.style.color = '';
+  } else {
+    remLabel.textContent = t.overCapLabel;
+    remOut.textContent = formatYen(Math.abs(diff));
+    remOut.style.color = 'var(--warn)';
+  }
+
+  // Hero 5-City Meter
+  el('cityCountOut').textContent = `${summary.uniqueCities} / ${ONESTOP_MAX_CITIES}`;
+  const slots = el('citySlots').children;
+  for (let i = 0; i < slots.length; i++) {
+    slots[i].classList.toggle('filled', i < summary.uniqueCities && !summary.overOneStopLimit);
+    slots[i].classList.toggle('over', summary.overOneStopLimit);
+  }
+  const citySub = el('cityStatusText');
+  citySub.classList.remove('is-warn', 'is-ok');
+  if (summary.overOneStopLimit) {
+    citySub.textContent = t.citiesOver;
+    citySub.classList.add('is-warn');
+  } else if (summary.uniqueCities === ONESTOP_MAX_CITIES) {
+    citySub.textContent = t.citiesFull;
+    citySub.classList.add('is-ok');
+  } else {
+    citySub.textContent = fmt(t.citiesOk, { n: summary.remainingSlots });
+  }
+
+  // Hero Jan 10 Deadline
+  el('countdownOut').textContent = deadline.daysLeft === 0 ? t.deadlineToday : fmt(t.daysLeft, { d: deadline.daysLeft });
+  el('deadlineSub').textContent = fmt(t.deadlineSub, { year: deadline.donationYear, date: deadline.deadlineLabel });
+  const pendingBadge = el('pendingMailBadge');
+  pendingBadge.classList.remove('is-warn', 'is-ok');
+  if (summary.donationCount === 0) {
+    pendingBadge.textContent = fmt(t.pendingMail, { n: 0 });
+  } else if (summary.pendingCount > 0) {
+    pendingBadge.textContent = fmt(t.pendingMail, { n: summary.pendingCount });
+    pendingBadge.classList.add('is-warn');
+  } else {
+    pendingBadge.textContent = t.allFiled;
+    pendingBadge.classList.add('is-ok');
+  }
+
+  // Checklist
+  el('chkMyNumber').checked = state.checklist.myNumber;
+  el('chkId').checked = state.checklist.idDoc;
+  el('chkDeadline').checked = state.checklist.deadline;
+
+  // Datalist suggestions from existing cities
+  const datalist = el('citySuggestions');
+  datalist.replaceChildren();
+  for (const c of summary.cities) {
+    const opt = document.createElement('option');
+    opt.value = c.name;
+    datalist.append(opt);
+  }
+
+  // Donations List
+  const yearItems = state.donations.filter(d => d.year === state.activeYear);
+  const emptyBox = el('emptyState');
+  const listEl = el('donationList');
+  el('emptyTitle').textContent = fmt(t.emptyTitle, { year: state.activeYear });
+  emptyBox.hidden = yearItems.length > 0;
+  listEl.hidden = yearItems.length === 0;
+  listEl.replaceChildren();
+
+  const statusOrder = { pending: 'submitted', submitted: 'done', done: 'pending' };
+  const statusLabel = { pending: t.statusPending, submitted: t.statusSubmitted, done: t.statusDone };
+
+  for (const item of yearItems) {
+    const li = document.createElement('li');
+    li.className = 'donation-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'donation-meta';
+    const cityNode = document.createElement('span');
+    cityNode.className = 'donation-city';
+    cityNode.textContent = item.city;
+    const amtNode = document.createElement('span');
+    amtNode.className = 'donation-amount';
+    amtNode.dir = 'ltr';
+    amtNode.textContent = formatYen(item.amount);
+    meta.append(cityNode, amtNode);
+
+    const stBtn = document.createElement('button');
+    stBtn.type = 'button';
+    stBtn.className = 'status-cycle';
+    stBtn.dataset.status = item.status;
+    stBtn.textContent = statusLabel[item.status] || t.statusPending;
+    stBtn.onclick = () => {
+      item.status = statusOrder[item.status] || 'pending';
+      saveState();
+      renderAll();
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'delete-btn';
+    delBtn.setAttribute('aria-label', `${t.deleteItem} ${item.city}`);
+    delBtn.textContent = '×';
+    delBtn.onclick = () => {
+      const idx = state.donations.findIndex(d => d.id === item.id);
+      if (idx === -1) return;
+      const removed = state.donations.splice(idx, 1)[0];
+      saveState();
+      renderAll();
+      showToast(fmt(t.deletedToast, { city: removed.city }), 4000, t.undo, () => {
+        state.donations.splice(Math.min(idx, state.donations.length), 0, removed);
+        saveState();
+        renderAll();
+      });
+    };
+
+    li.append(meta, stBtn, delBtn);
+    listEl.append(li);
+  }
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  el('cityInput').placeholder = t.cityPlaceholder;
+  el('amountInput').placeholder = t.amountPlaceholder;
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'jp-furusato', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderAll();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(LANG_STORAGE_KEY, choice);
+    else localStorage.removeItem(LANG_STORAGE_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+
+// Calculator event bindings
+el('salaryInput').oninput = e => {
+  const v = Math.min(10000, Math.max(0, Number(e.target.value) || 0));
+  state.calc.salaryMan = v;
+  saveState();
+  renderAll();
+};
+
+el('salaryRange').oninput = e => {
+  state.calc.salaryMan = Number(e.target.value) || 0;
+  saveState();
+  renderAll();
+};
+
+for (const btn of document.querySelectorAll('.chip[data-salary]')) {
+  btn.onclick = () => {
+    state.calc.salaryMan = Number(btn.dataset.salary);
+    saveState();
+    renderAll();
+  };
+}
+
+el('spouseBtn').onclick = () => {
+  state.calc.hasSpouse = !state.calc.hasSpouse;
+  saveState();
+  renderAll();
+};
+
+el('genDepMinus').onclick = () => {
+  state.calc.generalDeps = Math.max(0, state.calc.generalDeps - 1);
+  saveState();
+  renderAll();
+};
+el('genDepPlus').onclick = () => {
+  state.calc.generalDeps = Math.min(10, state.calc.generalDeps + 1);
+  saveState();
+  renderAll();
+};
+el('specDepMinus').onclick = () => {
+  state.calc.specificDeps = Math.max(0, state.calc.specificDeps - 1);
+  saveState();
+  renderAll();
+};
+el('specDepPlus').onclick = () => {
+  state.calc.specificDeps = Math.min(10, state.calc.specificDeps + 1);
+  saveState();
+  renderAll();
+};
+
+el('idecoInput').oninput = e => {
+  state.calc.idecoMan = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+  saveState();
+  renderAll();
+};
+
+el('mortgageInput').oninput = e => {
+  state.calc.mortgageMan = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+  saveState();
+  renderAll();
+};
+
+el('mortgageYearBtn').onclick = () => {
+  state.calc.mortgageFirstYear = !state.calc.mortgageFirstYear;
+  saveState();
+  renderAll();
+};
+
+for (const btn of document.querySelectorAll('.seg-btn[data-margin]')) {
+  btn.onclick = () => {
+    state.calc.safetyRatio = Number(btn.dataset.margin);
+    saveState();
+    renderAll();
+  };
+}
+
+// Tracker event bindings
+el('yearSelect').onchange = e => {
+  state.activeYear = Number(e.target.value) || state.activeYear;
+  saveState();
+  renderAll();
+};
+
+el('addForm').onsubmit = e => {
+  e.preventDefault();
+  const t = tDict();
+  const city = normalizeCityName(el('cityInput').value).slice(0, 40);
+  const amount = Math.round(Number(el('amountInput').value) || 0);
+  if (!city || amount <= 0) {
+    showToast(t.invalidInput, 2200);
+    return;
+  }
+  state.donations.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    city,
+    amount,
+    year: state.activeYear,
+    status: 'pending'
+  });
+  el('cityInput').value = '';
+  el('amountInput').value = '';
+  saveState();
+  renderAll();
+};
+
+el('chkMyNumber').onchange = e => { state.checklist.myNumber = e.target.checked; saveState(); };
+el('chkId').onchange = e => { state.checklist.idDoc = e.target.checked; saveState(); };
+el('chkDeadline').onchange = e => { state.checklist.deadline = e.target.checked; saveState(); };
+
+el('loadSampleBtn').onclick = () => {
+  const y = state.activeYear;
+  const lang = currentLang();
+  const samples = lang === 'ja'
+    ? [
+        { city: '北海道紋別市', amount: 15000, status: 'submitted' },
+        { city: '宮崎県都城市', amount: 12000, status: 'pending' },
+        { city: '北海道紋別市', amount: 10000, status: 'pending' },
+        { city: '大阪府泉佐野市', amount: 10000, status: 'done' }
+      ]
+    : [
+        { city: 'Monbetsu (Hokkaido)', amount: 15000, status: 'submitted' },
+        { city: 'Miyakonojo (Miyazaki)', amount: 12000, status: 'pending' },
+        { city: 'Monbetsu (Hokkaido)', amount: 10000, status: 'pending' },
+        { city: 'Izumisano (Osaka)', amount: 10000, status: 'done' }
+      ];
+  for (const s of samples) {
+    state.donations.push({
+      id: 'sample-' + Math.random().toString(36).slice(2, 8),
+      city: s.city,
+      amount: s.amount,
+      year: y,
+      status: s.status
+    });
+  }
+  saveState();
+  renderAll();
+};
+
+function copyTextFallback(text, successMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+      showToast(text.slice(0, 60));
+    });
+  } else {
+    showToast(successMsg);
+  }
+}
+
+el('copySummaryBtn').onclick = () => {
+  const t = tDict();
+  const cap = calcFurusatoCap({
+    salaryYen: state.calc.salaryMan * 10000,
+    hasSpouse: state.calc.hasSpouse,
+    generalDeps: state.calc.generalDeps,
+    specificDeps: state.calc.specificDeps,
+    idecoYen: state.calc.idecoMan * 10000,
+    mortgageYen: state.calc.mortgageMan * 10000,
+    mortgageFirstYear: state.calc.mortgageFirstYear,
+    safetyRatio: state.calc.safetyRatio
+  });
+  const summary = summarizeDonations(state.donations, state.activeYear);
+  const lines = [
+    fmt(t.summaryHeader, { year: state.activeYear }),
+    fmt(t.summaryTotal, { total: summary.totalAmount.toLocaleString('en-US'), cap: cap.safeCap.toLocaleString('en-US') }),
+    fmt(t.summaryCities, { c: summary.uniqueCities })
+  ];
+  for (const c of summary.cities) {
+    lines.push(`- ${c.name}: ¥${c.amount.toLocaleString('en-US')} (${c.count})`);
+  }
+  copyTextFallback(lines.join('\n'), t.copiedToast);
+};
+
+el('clearListBtn').onclick = () => {
+  const t = tDict();
+  const hasAny = state.donations.some(d => d.year === state.activeYear);
+  if (!hasAny) return;
+  lastDeletedSnapshot = state.donations.slice();
+  state.donations = state.donations.filter(d => d.year !== state.activeYear);
+  saveState();
+  renderAll();
+  showToast(t.clearedToast, 4500, t.undo, () => {
+    if (lastDeletedSnapshot) {
+      state.donations = lastDeletedSnapshot;
+      lastDeletedSnapshot = null;
+      saveState();
+      renderAll();
+    }
+  });
+};
+
+el('shareAppBtn').onclick = async () => {
+  const t = tDict();
+  const shareUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/jp-furusato/'
+    : location.origin + location.pathname;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.appTitle, text: t.shareText, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  copyTextFallback(shareUrl, t.shareSuccess);
+};
+
+el('recoverBtn').onclick = () => {
+  el('errorBanner').hidden = true;
+  state = sanitizeState(state);
+  saveState();
+  initYearOptions();
+  translate();
+};
+
+function handleGlobalError() {
+  const banner = el('errorBanner');
+  if (banner) banner.hidden = false;
+}
+window.addEventListener('error', handleGlobalError);
+window.addEventListener('unhandledrejection', handleGlobalError);
+
+// Active input check for site.js SW update reload guard
+function isBusy() {
+  const active = document.activeElement;
+  return Boolean(active && (active.tagName === 'INPUT' || active.tagName === 'SELECT'));
+}
+
+initYearOptions();
+translate();
+</script>
+</body>
+</html>
