@@ -41,6 +41,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -48,6 +49,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
@@ -729,7 +731,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   color: var(--surface);
   font-size: 0.92rem;
   max-width: min(92vw, 26rem);
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 10px;
   box-shadow: 0 6px 20px #0003;
@@ -737,7 +739,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   pointer-events: none;
   transition: opacity 0.18s ease;
 }
-#toast:popover-open, #toast.show { opacity: 1; pointer-events: auto; }
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; pointer-events: auto; }
 #toastUndo {
   min-width: auto;
   min-height: 36px;
@@ -760,7 +762,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .hero { grid-template-columns: 1fr; }
   .grid-2 { grid-template-columns: 1fr; }
   .add-inputs { flex-direction: column; }
-  .input-col.amount-col { max-width: none; }
+  .input-col.grow, .input-col.amount-col { flex: 0 0 auto; max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -970,6 +972,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-furusato&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1001,7 +1004,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" type="button" hidden></button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1076,6 +1079,7 @@ const messages = {
     "deletedToast": "Removed {city}",
     "undo": "Undo",
     "copiedToast": "Summary copied",
+    "copyFailed": "Copy failed. Select and copy manually.",
     "statusPending": "Pending",
     "statusSubmitted": "Submitted",
     "statusDone": "Accepted",
@@ -1113,6 +1117,7 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
@@ -1186,6 +1191,7 @@ const messages = {
     "deletedToast": "{city} を削除しました",
     "undo": "元に戻す",
     "copiedToast": "サマリーをコピーしました",
+    "copyFailed": "コピーできませんでした。手動でコピーしてください。",
     "statusPending": "未申請",
     "statusSubmitted": "申請済",
     "statusDone": "受付完了",
@@ -1223,6 +1229,7 @@ const messages = {
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
     "feedback": "不具合報告・ご提案・リクエスト",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
     "latest": "すでに最新版です。",
@@ -2054,13 +2061,27 @@ el('loadSampleBtn').onclick = () => {
   renderAll();
 };
 
-function copyTextFallback(text, successMsg) {
+function copyTextFallback(text, successMsg, failMsg) {
+  function legacyCopy() {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      showToast(ok ? successMsg : failMsg, 2200);
+    } catch {
+      showToast(failMsg, 2200);
+    }
+  }
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
-      showToast(text.slice(0, 60));
-    });
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(legacyCopy);
   } else {
-    showToast(successMsg);
+    legacyCopy();
   }
 }
 
@@ -2085,7 +2106,7 @@ el('copySummaryBtn').onclick = () => {
   for (const c of summary.cities) {
     lines.push(`- ${c.name}: ¥${c.amount.toLocaleString('en-US')} (${c.count})`);
   }
-  copyTextFallback(lines.join('\n'), t.copiedToast);
+  copyTextFallback(lines.join('\n'), t.copiedToast, t.copyFailed);
 };
 
 el('clearListBtn').onclick = () => {
@@ -2119,7 +2140,7 @@ el('shareAppBtn').onclick = async () => {
       if (err && err.name === 'AbortError') return;
     }
   }
-  copyTextFallback(shareUrl, t.shareSuccess);
+  copyTextFallback(shareUrl, t.shareSuccess, t.copyFailed);
 };
 
 el('recoverBtn').onclick = () => {

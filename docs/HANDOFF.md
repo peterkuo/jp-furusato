@@ -42,11 +42,11 @@
 - `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對，並確認 `https://peterkuo.github.io/jp-furusato/version.js` 與首頁版號一致。
 
 ## 已測項目與結果、實機待測項目
-- `node tools/prepare-preview.mjs`：產生 `v001` 與 `offline.html`。
-- `node --test tools/verify.mjs`：20/20 PASS（涵蓋 (A) 類 `ja`/`en` 語系與回退、2025/2026 ふるさと納税上限與扶養／iDeCo／住宅ローン控除試算、5 自治體去重與 6 自治體警告、1 月 10 日必着倒數、離線單檔與白名單、SW 快取隔離與孤兒控件檢查）。
+- `v002`（Wave 2 修繕）：補上全域 `[hidden] { display: none !important; }`（修復 `#mortgageYearRow` 與 `#donationList` 隱藏失效破版）、`#toast` 補預設 `display: none` 與 `:popover-open` 顯示防護（R154）、`?` 說明彈窗頁腳補 `#moreApps` 回主頁連結（R110，同步更新 `locales.js`、`tools/verify.mjs`、`tools/history.mjs` 白名單）、`copyTextFallback` 補 `execCommand('copy')` 與失敗提示（R151）、`body` `grid-template-columns: minmax(0, 1fr)` 與手機 `@media (max-width: 480px)` 重設 `.input-col` `flex-basis: auto`。
+- `node tools/prepare-preview.mjs`：產生 `v002` 與 `offline.html`。
+- `node --test tools/verify.mjs`：20/20 PASS。
 - `node tools/stability-lint.mjs jp-furusato`：0 error(s), 0 warn(s) PASS。
-- `node tools/stability-smoke.mjs jp-furusato`：5/5 gates PASS（clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
-- 無頭瀏覽器 E2E（桌面 1280×800＋手機 390×844）：通過幾何防裁切／Hit-Test／44px 觸控尺寸、5 自治體去重與 6 自治體警告、刪除／清空 Undo Top-Layer Popover、重整還原、`ja`/`en` 切換、`file://offline.html` 互動，0 error。
+- `node tools/stability-smoke.mjs jp-furusato`：8/8 gates PASS。
 - 實機待測：iPhone Safari / 主畫面安裝、Android Chrome 安裝與實機體感；Beta 轉正式版前須完成 5 角色黑盒假人驗貨（Persona QA）。
 
 ## 已知限制與下一步

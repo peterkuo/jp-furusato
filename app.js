@@ -524,13 +524,27 @@ el('loadSampleBtn').onclick = () => {
   renderAll();
 };
 
-function copyTextFallback(text, successMsg) {
+function copyTextFallback(text, successMsg, failMsg) {
+  function legacyCopy() {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      showToast(ok ? successMsg : failMsg, 2200);
+    } catch {
+      showToast(failMsg, 2200);
+    }
+  }
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
-      showToast(text.slice(0, 60));
-    });
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(legacyCopy);
   } else {
-    showToast(successMsg);
+    legacyCopy();
   }
 }
 
@@ -555,7 +569,7 @@ el('copySummaryBtn').onclick = () => {
   for (const c of summary.cities) {
     lines.push(`- ${c.name}: ¥${c.amount.toLocaleString('en-US')} (${c.count})`);
   }
-  copyTextFallback(lines.join('\n'), t.copiedToast);
+  copyTextFallback(lines.join('\n'), t.copiedToast, t.copyFailed);
 };
 
 el('clearListBtn').onclick = () => {
@@ -589,7 +603,7 @@ el('shareAppBtn').onclick = async () => {
       if (err && err.name === 'AbortError') return;
     }
   }
-  copyTextFallback(shareUrl, t.shareSuccess);
+  copyTextFallback(shareUrl, t.shareSuccess, t.copyFailed);
 };
 
 el('recoverBtn').onclick = () => {
