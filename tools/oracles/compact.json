@@ -1,0 +1,181 @@
+{
+  "appId": "jp-furusato",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "calcMode": "salary",
+    "annualSalaryJpy": "5000000",
+    "filingType": "single",
+    "generalDependents": "0",
+    "specificDependents": "0",
+    "idecoAnnualJpy": "0",
+    "directResidentLevyJpy": "200000",
+    "directMarginalRatePct": "10",
+    "safetyBufferPct": "90"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "5,000,000",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        ["0", 0],
+        ["1780000", 1780000],
+        ["5000000", 5000000],
+        ["100000000", 100000000],
+        ["-1", null],
+        ["5000000.5", null]
+      ],
+      "basis": "JP-FURUSATO-JPY: Strict whole-yen parser (0..100000000, 0 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "calcModeField": {
+        "field": "calcMode",
+        "outputId": "exactLimitJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["direct", 52131],
+        "cases": [["", null], ["auto", null], ["manual", null]],
+        "basis": "Calculation mode enum (salary / direct)"
+      },
+      "annualSalaryField": {
+        "field": "annualSalaryJpy",
+        "outputId": "exactLimitJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["7000000", 108812],
+        "cases": [["", null], ["-1", null], ["100000001", null], ["5,000,000", null], ["5000000.5", null]],
+        "basis": "Annual gross salary in whole JPY (0..100000000, ungrouped)"
+      },
+      "filingTypeField": {
+        "field": "filingType",
+        "outputId": "exactLimitJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["spouse_deduction", 50059],
+        "cases": [["", null], ["married", null], ["joint", null]],
+        "basis": "Filing / spouse deduction enum (single / spouse_deduction)"
+      },
+      "generalDependentsField": {
+        "field": "generalDependents",
+        "outputId": "taxableIncJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1", 1405000],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "General dependents integer (0..10)"
+      },
+      "specificDependentsField": {
+        "field": "specificDependents",
+        "outputId": "taxableIncJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1", 1155000],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "Specific dependents aged 19-22 integer (0..10)"
+      },
+      "idecoAnnualField": {
+        "field": "idecoAnnualJpy",
+        "outputId": "taxableIncJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["144000", 1641000],
+        "cases": [["", null], ["-1", null], ["1000001", null], ["144,000", null]],
+        "basis": "Annual iDeCo / mutual aid contribution in whole JPY (0..1000000)"
+      },
+      "directResidentLevyField": {
+        "field": "directResidentLevyJpy",
+        "outputId": "residentTaxIncomeLevyJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["400000", 237000],
+        "cases": [["", null], ["-1", null], ["50000001", null], ["200,000", null]],
+        "basis": "Direct resident tax income levy in whole JPY (0..50000000)"
+      },
+      "directMarginalRateField": {
+        "field": "directMarginalRatePct",
+        "outputId": "marginalIncomeTaxRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": ["20", 5],
+        "cases": [["", null], ["0", null], ["15", null], ["50", null]],
+        "basis": "Direct marginal income tax rate enum (5/10/20/23/33/40/45)"
+      },
+      "safetyBufferField": {
+        "field": "safetyBufferPct",
+        "outputId": "safeLimitJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["100", 57000],
+        "cases": [["", null], ["80", null], ["105", null]],
+        "basis": "Safety buffer percentage enum (85/90/95/100)"
+      }
+    },
+    "boundaries": {
+      "reiwa8BasicDed489mCliff": {
+        "field": "annualSalaryJpy",
+        "outputId": "incBasicDedJpy",
+        "evaluationDate": "2026-06-01",
+        "before": ["6600000", 1040000],
+        "at": ["6655555", 1040000],
+        "after": ["6700000", 670000],
+        "basis": "Reiwa 8 income tax basic deduction cliff at total income ¥4,890,000 (salary ~¥6,655,555): <=¥4.89M gets ¥1,040,000; >¥4.89M drops to ¥670,000"
+      },
+      "reiwa8BasicDed655mCliff": {
+        "field": "annualSalaryJpy",
+        "outputId": "incBasicDedJpy",
+        "evaluationDate": "2026-06-01",
+        "before": ["8499999", 670000],
+        "at": ["8500000", 670000],
+        "after": ["8500001", 620000],
+        "basis": "Reiwa 8 income tax basic deduction cliff at total income ¥6,550,000 (exact salary ¥8,500,000): <=¥6.55M gets ¥670,000; >¥6.55M drops to ¥620,000"
+      },
+      "salaryDed220mFloor": {
+        "field": "annualSalaryJpy",
+        "outputId": "salaryDedJpy",
+        "evaluationDate": "2026-06-01",
+        "before": ["2199999", 740000],
+        "at": ["2200000", 740000],
+        "after": ["2200010", 740003],
+        "basis": "Reiwa 8 salary income deduction ¥740,000 floor up to ¥2,200,000; above ¥2,200,000 transitions to floor(salary*30%)+80,000"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Direct Shotokuwari ¥100,000, 5% bracket -> ¥25,558", {"calcMode": "direct", "directResidentLevyJpy": "100000", "directMarginalRatePct": "5"}, {"status": "DIRECT_EXACT", "residentTaxIncomeLevyJpy": 100000, "marginalIncomeTaxRatePct": 5, "exactLimitJpy": 25558, "safeLimitJpy": 23000, "selfBurdenAppliedJpy": 2000, "taxCreditTotalJpy": 23558}, "denom=84895; floor(2e9/84895)+2000=25558; 90% floor1000=23000"],
+    ["O02", "LAW-SPEC Case 2: Direct Shotokuwari ¥200,000, 10% bracket -> ¥52,131", {"calcMode": "direct", "directResidentLevyJpy": "200000", "directMarginalRatePct": "10"}, {"status": "DIRECT_EXACT", "residentTaxIncomeLevyJpy": 200000, "marginalIncomeTaxRatePct": 10, "exactLimitJpy": 52131, "safeLimitJpy": 46000, "selfBurdenAppliedJpy": 2000, "taxCreditTotalJpy": 50131}, "denom=79790; floor(4e9/79790)+2000=52131; 90% floor1000=46000"],
+    ["O03", "LAW-SPEC Case 3: Direct Shotokuwari ¥400,000, 20% bracket -> ¥116,975", {"calcMode": "direct", "directResidentLevyJpy": "400000", "directMarginalRatePct": "20"}, {"status": "DIRECT_EXACT", "residentTaxIncomeLevyJpy": 400000, "marginalIncomeTaxRatePct": 20, "exactLimitJpy": 116975, "safeLimitJpy": 105000, "selfBurdenAppliedJpy": 2000, "taxCreditTotalJpy": 114975}, "denom=69580; floor(8e9/69580)+2000=116975; 90% floor1000=105000"],
+    ["O04", "LAW-SPEC Case 4: Direct Shotokuwari ¥700,000, 23% bracket -> ¥212,472", {"calcMode": "direct", "directResidentLevyJpy": "700000", "directMarginalRatePct": "23"}, {"status": "DIRECT_EXACT", "residentTaxIncomeLevyJpy": 700000, "marginalIncomeTaxRatePct": 23, "exactLimitJpy": 212472, "safeLimitJpy": 191000, "selfBurdenAppliedJpy": 2000, "taxCreditTotalJpy": 210472}, "denom=66517; floor(14e9/66517)+2000=212472; 90% floor1000=191000"],
+    ["O05", "LAW-SPEC Case 5: Direct Shotokuwari ¥0 -> ¥0 limit", {"calcMode": "direct", "directResidentLevyJpy": "0", "directMarginalRatePct": "5"}, {"status": "NO_TAX_CAPACITY", "residentTaxIncomeLevyJpy": 0, "exactLimitJpy": 0, "safeLimitJpy": 0, "selfBurdenAppliedJpy": 0, "taxCreditTotalJpy": 0}, "Zero resident tax levy yields 0 limit and 0 self-burden"],
+    ["O06", "Direct Shotokuwari ¥1,000,000, 33% bracket -> ¥357,195", {"calcMode": "direct", "directResidentLevyJpy": "1000000", "directMarginalRatePct": "33"}, {"status": "DIRECT_EXACT", "exactLimitJpy": 357195, "safeLimitJpy": 321000}, "denom=56307; floor(20e9/56307)+2000=357195"],
+    ["O07", "Direct Shotokuwari ¥2,000,000, 40% bracket -> ¥815,669", {"calcMode": "direct", "directResidentLevyJpy": "2000000", "directMarginalRatePct": "40"}, {"status": "DIRECT_EXACT", "exactLimitJpy": 815669, "safeLimitJpy": 734000}, "denom=49160; floor(40e9/49160)+2000=815669"],
+    ["O08", "Direct Shotokuwari ¥5,000,000, 45% bracket -> ¥2,271,889", {"calcMode": "direct", "directResidentLevyJpy": "5000000", "directMarginalRatePct": "45"}, {"status": "DIRECT_EXACT", "exactLimitJpy": 2271889, "safeLimitJpy": 2044000}, "denom=44055; floor(100e9/44055)+2000=2271889"],
+    ["O09", "Direct Shotokuwari ¥200,000, 10% bracket, 85% safety buffer", {"calcMode": "direct", "directResidentLevyJpy": "200000", "directMarginalRatePct": "10", "safetyBufferPct": "85"}, {"exactLimitJpy": 52131, "safeLimitJpy": 44000}, "floor(52131*85/100)=44311 -> 44000"],
+    ["O10", "Direct Shotokuwari ¥200,000, 10% bracket, 95% safety buffer", {"calcMode": "direct", "directResidentLevyJpy": "200000", "directMarginalRatePct": "10", "safetyBufferPct": "95"}, {"exactLimitJpy": 52131, "safeLimitJpy": 49000}, "floor(52131*95/100)=49524 -> 49000"],
+    ["O11", "Direct Shotokuwari ¥200,000, 10% bracket, 100% safety buffer", {"calcMode": "direct", "directResidentLevyJpy": "200000", "directMarginalRatePct": "10", "safetyBufferPct": "100"}, {"exactLimitJpy": 52131, "safeLimitJpy": 52000}, "floor1000(52131)=52000"],
+    ["O12", "Direct Shotokuwari ¥1 -> exact ¥2,000 (not above self-burden -> safe ¥0)", {"calcMode": "direct", "directResidentLevyJpy": "1", "directMarginalRatePct": "5"}, {"exactLimitJpy": 2000, "safeLimitJpy": 0, "selfBurdenAppliedJpy": 2000, "taxCreditTotalJpy": 0}, "floor(20000/84895)=0 + 2000=2000; safeLimit=0"],
+    ["O13", "LAW-SPEC Case 6: 2026 Reiwa 8 Default ¥5,000,000 single", {}, {"status": "SALARY_ESTIMATE_2026", "salaryDedJpy": 1440000, "incBasicDedJpy": 1040000, "socialInsJpy": 734500, "taxableIncJpy": 1785000, "taxableResJpy": 2395000, "residentTaxIncomeLevyJpy": 237000, "marginalIncomeTaxRatePct": 5, "exactLimitJpy": 57833, "safeLimitJpy": 52000}, "Reiwa 8 basic ded ¥1.04M keeps ¥5M in 5% bracket -> exact ¥57,833, safe ¥52,000"],
+    ["O14", "LAW-SPEC Case 7: 2026 Reiwa 8 ¥7,000,000 single", {"annualSalaryJpy": "7000000"}, {"status": "SALARY_ESTIMATE_2026", "salaryDedJpy": 1800000, "incBasicDedJpy": 670000, "socialInsJpy": 1028300, "taxableIncJpy": 3501000, "taxableResJpy": 3741000, "residentTaxIncomeLevyJpy": 371600, "marginalIncomeTaxRatePct": 20, "exactLimitJpy": 108812, "safeLimitJpy": 97000}, "salInc=5.2M -> basic ded ¥670k; 20% bracket; levy 371,600 -> ¥108,812"],
+    ["O15", "LAW-SPEC Case 8: 2026 Reiwa 8 ¥10,000,000 single", {"annualSalaryJpy": "10000000"}, {"status": "SALARY_ESTIMATE_2026", "salaryDedJpy": 1950000, "incBasicDedJpy": 620000, "socialInsJpy": 1267700, "taxableIncJpy": 6162000, "taxableResJpy": 6352000, "residentTaxIncomeLevyJpy": 632700, "marginalIncomeTaxRatePct": 20, "exactLimitJpy": 183862, "safeLimitJpy": 165000}, "salDed cap 1.95M, basic ded 620k, pension cap 7.8M -> levy 632,700 -> ¥183,862"],
+    ["O16", "LAW-SPEC Case 9: 2026 Reiwa 8 178万円 Income Tax Wall (¥1,780,000)", {"annualSalaryJpy": "1780000"}, {"status": "INCOME_TAX_ZERO_WALL", "salaryDedJpy": 740000, "incBasicDedJpy": 1040000, "socialInsJpy": 261482, "taxableIncJpy": 0, "taxableResJpy": 348000, "residentTaxIncomeLevyJpy": 32300, "marginalIncomeTaxRatePct": 0, "exactLimitJpy": 9177, "safeLimitJpy": 8000}, "¥1.78M has ¥0 national income tax under Reiwa 8 (740k+1040k=1780k), resident levy ¥32,300 -> ¥9,177"],
+    ["O17", "Zero salary ¥0 -> NO_TAX_CAPACITY", {"annualSalaryJpy": "0"}, {"status": "NO_TAX_CAPACITY", "salaryDedJpy": 0, "socialInsJpy": 0, "residentTaxIncomeLevyJpy": 0, "exactLimitJpy": 0, "safeLimitJpy": 0}, "Zero salary produces 0 limit"],
+    ["O18", "Salary below ¥740k floor (¥700,000) -> salaryDed clamped to salary", {"annualSalaryJpy": "700000"}, {"status": "NO_TAX_CAPACITY", "salaryDedJpy": 700000, "residentTaxIncomeLevyJpy": 0, "exactLimitJpy": 0, "safeLimitJpy": 0}, "min(700k, 740k)=700k -> 0 taxable income"],
+    ["O19", "Low salary ¥1,000,000 -> below resident tax threshold", {"annualSalaryJpy": "1000000"}, {"status": "NO_TAX_CAPACITY", "salaryDedJpy": 740000, "socialInsJpy": 146900, "taxableResJpy": 0, "exactLimitJpy": 0, "safeLimitJpy": 0}, "salInc=260k - 146.9k - 430k < 0 -> 0 limit"],
+    ["O20", "Exact ¥2,200,000 salary (Reiwa 8 ¥740k floor boundary)", {"annualSalaryJpy": "2200000"}, {"status": "SALARY_ESTIMATE_2026", "salaryDedJpy": 740000, "incBasicDedJpy": 1040000, "socialInsJpy": 323180, "taxableIncJpy": 96000, "taxableResJpy": 706000, "residentTaxIncomeLevyJpy": 68100, "marginalIncomeTaxRatePct": 5, "exactLimitJpy": 18043, "safeLimitJpy": 16000}, "At ¥2.2M, salDed=740k, taxableInc=96k (5%), levy=68,100 -> ¥18,043"],
+    ["O21", "¥2,200,001 salary (1 yen above floor boundary, continuous)", {"annualSalaryJpy": "2200001"}, {"salaryDedJpy": 740000, "incBasicDedJpy": 1040000, "exactLimitJpy": 18043}, "floor(2200001*0.30)+80000=740000 (seamless continuity)"],
+    ["O22", "¥3,000,000 single (30% salary deduction tier)", {"annualSalaryJpy": "3000000"}, {"salaryDedJpy": 980000, "incBasicDedJpy": 1040000, "socialInsJpy": 440700, "taxableIncJpy": 539000, "residentTaxIncomeLevyJpy": 112400, "marginalIncomeTaxRatePct": 5, "exactLimitJpy": 28479, "safeLimitJpy": 25000}, "salDed=980k, levy=112,400 -> ¥28,479"],
+    ["O23", "¥3,600,000 single (exact 30%->20% salary deduction boundary)", {"annualSalaryJpy": "3600000"}, {"salaryDedJpy": 1160000, "incBasicDedJpy": 1040000, "socialInsJpy": 528840, "taxableIncJpy": 871000, "residentTaxIncomeLevyJpy": 145600, "marginalIncomeTaxRatePct": 5, "exactLimitJpy": 36301, "safeLimitJpy": 32000}, "salDed=1.16M, levy=145,600 -> ¥36,301"],
+    ["O24", "¥6,600,000 single (salInc ¥4.84M <= ¥4.89M -> basic ded STILL ¥1,040,000)", {"annualSalaryJpy": "6600000"}, {"salaryDedJpy": 1760000, "incBasicDedJpy": 1040000, "socialInsJpy": 969540, "taxableIncJpy": 2830000, "residentTaxIncomeLevyJpy": 341500, "marginalIncomeTaxRatePct": 10, "exactLimitJpy": 87599, "safeLimitJpy": 78000}, "salInc=4.84M qualifies for ¥1.04M Reiwa 8 basic ded; 10% bracket -> ¥87,599"],
+    ["O25", "¥6,700,000 single (salInc ¥4.93M > ¥4.89M -> basic ded drops to ¥670,000)", {"annualSalaryJpy": "6700000"}, {"salaryDedJpy": 1770000, "incBasicDedJpy": 670000, "socialInsJpy": 984230, "taxableIncJpy": 3275000, "residentTaxIncomeLevyJpy": 349000, "marginalIncomeTaxRatePct": 10, "exactLimitJpy": 89479, "safeLimitJpy": 80000}, "salInc=4.93M crosses ¥4.89M cliff -> basic ded ¥670k; 10% bracket -> ¥89,479"],
+    ["O26", "¥8,500,000 single (exact salInc ¥6.55M -> basic ded STILL ¥670,000, salDed cap ¥1.95M)", {"annualSalaryJpy": "8500000"}, {"salaryDedJpy": 1950000, "incBasicDedJpy": 670000, "socialInsJpy": 1184600, "taxableIncJpy": 4695000, "residentTaxIncomeLevyJpy": 491000, "marginalIncomeTaxRatePct": 20, "exactLimitJpy": 143132, "safeLimitJpy": 128000}, "salInc=6.55M exact -> basic ded ¥670k, pension capped at 7.8M -> ¥143,132"],
+    ["O27", "¥8,510,000 single (salInc ¥6.56M > ¥6.55M -> basic ded drops to ¥620,000)", {"annualSalaryJpy": "8510000"}, {"salaryDedJpy": 1950000, "incBasicDedJpy": 620000, "socialInsJpy": 1185154, "taxableIncJpy": 4754000, "residentTaxIncomeLevyJpy": 491900, "marginalIncomeTaxRatePct": 20, "exactLimitJpy": 143391, "safeLimitJpy": 129000}, "salInc=6.56M crosses ¥6.55M cliff -> basic ded ¥620k -> ¥143,391"],
+    ["O28", "¥5,000,000 with Spouse Deduction (¥380k inc / ¥330k res)", {"filingType": "spouse_deduction"}, {"taxableIncJpy": 1405000, "taxableResJpy": 2065000, "residentTaxIncomeLevyJpy": 204000, "marginalIncomeTaxRatePct": 5, "exactLimitJpy": 50059, "safeLimitJpy": 45000}, "Spouse ded reduces resident levy from 237k to 204k -> ¥50,059"],
+    ["O29", "¥7,000,000 Family Preset (spouse + 1 general dep + ¥144k iDeCo)", {"annualSalaryJpy": "7000000", "filingType": "spouse_deduction", "generalDependents": "1", "idecoAnnualJpy": "144000"}, {"taxableIncJpy": 2597000, "taxableResJpy": 2937000, "residentTaxIncomeLevyJpy": 291200, "marginalIncomeTaxRatePct": 10, "exactLimitJpy": 74991, "safeLimitJpy": 67000}, "Spouse+dep+iDeCo lowers bracket from 20% to 10% and levy to 291,200 -> ¥74,991"],
+    ["O30", "¥8,000,000 with 1 Specific Dependent (19-22: ¥630k inc / ¥450k res)", {"annualSalaryJpy": "8000000", "specificDependents": "1"}, {"salaryDedJpy": 1900000, "incBasicDedJpy": 670000, "socialInsJpy": 1156900, "taxableIncJpy": 3643000, "residentTaxIncomeLevyJpy": 403800, "marginalIncomeTaxRatePct": 20, "exactLimitJpy": 118067, "safeLimitJpy": 106000}, "Specific dep deducts ¥630k inc / ¥450k res -> levy 403,800 -> ¥118,067"],
+    ["O31", "¥12,000,000 with Spouse Deduction (salInc ¥10.05M > ¥10M -> phased out to ¥0)", {"annualSalaryJpy": "12000000", "filingType": "spouse_deduction"}, {"incBasicDedJpy": 620000, "socialInsJpy": 1378500, "taxableIncJpy": 8051000, "residentTaxIncomeLevyJpy": 821600, "marginalIncomeTaxRatePct": 23, "exactLimitJpy": 249034, "safeLimitJpy": 224000}, "Spouse deduction fully phased out above ¥10M total income -> ¥249,034"],
+    ["O32", "¥11,400,000 with Spouse Deduction (salInc ¥9.45M -> reduced ¥260k inc / ¥220k res)", {"annualSalaryJpy": "11400000", "filingType": "spouse_deduction"}, {"incBasicDedJpy": 620000, "socialInsJpy": 1345260, "taxableIncJpy": 7224000, "residentTaxIncomeLevyJpy": 742900, "marginalIncomeTaxRatePct": 23, "exactLimitJpy": 225371, "safeLimitJpy": 202000}, "Spouse ded phase-out tier 9M..9.5M gives ¥260k/¥220k -> ¥225,371"],
+    ["O33", "¥20,000,000 single (Health ¥16.68M & Pension ¥7.8M both capped, 33% bracket)", {"annualSalaryJpy": "20000000"}, {"incBasicDedJpy": 620000, "socialInsJpy": 1654372, "taxableIncJpy": 15775000, "residentTaxIncomeLevyJpy": 1594000, "marginalIncomeTaxRatePct": 33, "exactLimitJpy": 568181, "safeLimitJpy": 511000}, "Both social caps active; 33% bracket -> levy 1,594,000 -> ¥568,181"],
+    ["O34", "¥27,000,000 single (salInc ¥25.05M > ¥25M -> basic ded ¥0, adjCredit ¥0, 40% bracket)", {"annualSalaryJpy": "27000000"}, {"incBasicDedJpy": 0, "socialInsJpy": 1689372, "taxableIncJpy": 23360000, "taxableResJpy": 23360000, "residentTaxIncomeLevyJpy": 2336000, "marginalIncomeTaxRatePct": 40, "exactLimitJpy": 952366, "safeLimitJpy": 857000}, "Above ¥25M total income: basic ded=0, adjCredit=0, 40% bracket -> ¥952,366"]
+  ]
+}

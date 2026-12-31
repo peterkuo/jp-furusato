@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v003",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "日本 2026 令和8年故鄉稅（ふるさと納税）住民稅所得割額 20% 上限、¥2,000 自付額、令和8年給与所得控除（¥74萬〜¥195萬）與基礎控除（¥104萬／¥67萬／¥62萬）及所得割額直算模式之桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵盤、手機觸控、ja／en／zh-TW 切換與離線保存",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "jp-furusato-2026",
+      "name": "日本 2026 令和8年故鄉稅上限即時試算（年薪自動估算／住民稅通知書直算）、情境預設、CSV 匯出與 A4 列印",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              360,
+              740
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（安全建議上限、法定上限、控除合計）與完整明細",
+          "fallback": "保留完整欄位輸入、四組情境預設與純文字複製區",
+          "reason": "行動裝置快速試算 2026 令和8年故鄉稅安全上限與 5 自治體ワンストップ特例注意點"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              740,
+              360
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "橫向檢視後無水平捲軸或遮擋，所有互動熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "1280×800 左欄輸入右欄結果一屏收斂，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對 2026 令和8年所得稅／住民稅控除明細、總務省官方公式與 A4 列印存檔"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "JP-FURUSATO-JPY: Strict whole-yen parser (0..100000000, 0 decimal places, ungrouped, unsigned)",
+      "regional": true
+    },
+    "calcModeField": {
+      "kind": "field",
+      "basis": "Calculation mode enum (salary / direct)",
+      "regional": true
+    },
+    "annualSalaryField": {
+      "kind": "field",
+      "basis": "Annual gross salary in whole JPY (0..100000000, ungrouped)",
+      "regional": true
+    },
+    "filingTypeField": {
+      "kind": "field",
+      "basis": "Filing / spouse deduction enum (single / spouse_deduction)",
+      "regional": true
+    },
+    "generalDependentsField": {
+      "kind": "field",
+      "basis": "General dependents integer (0..10)",
+      "regional": true
+    },
+    "specificDependentsField": {
+      "kind": "field",
+      "basis": "Specific dependents aged 19-22 integer (0..10)",
+      "regional": true
+    },
+    "idecoAnnualField": {
+      "kind": "field",
+      "basis": "Annual iDeCo / mutual aid contribution in whole JPY (0..1000000)",
+      "regional": true
+    },
+    "directResidentLevyField": {
+      "kind": "field",
+      "basis": "Direct resident tax income levy in whole JPY (0..50000000)",
+      "regional": true
+    },
+    "directMarginalRateField": {
+      "kind": "field",
+      "basis": "Direct marginal income tax rate enum (5/10/20/23/33/40/45)",
+      "regional": true
+    },
+    "safetyBufferField": {
+      "kind": "field",
+      "basis": "Safety buffer percentage enum (85/90/95/100)",
+      "regional": true
+    },
+    "reiwa8BasicDed489mCliff": {
+      "kind": "boundary",
+      "basis": "Reiwa 8 income tax basic deduction cliff at total income ¥4,890,000 (salary ~¥6,655,555): <=¥4.89M gets ¥1,040,000; >¥4.89M drops to ¥670,000",
+      "regional": true
+    },
+    "reiwa8BasicDed655mCliff": {
+      "kind": "boundary",
+      "basis": "Reiwa 8 income tax basic deduction cliff at total income ¥6,550,000 (exact salary ¥8,500,000): <=¥6.55M gets ¥670,000; >¥6.55M drops to ¥620,000",
+      "regional": true
+    },
+    "salaryDed220mFloor": {
+      "kind": "boundary",
+      "basis": "Reiwa 8 salary income deduction ¥740,000 floor up to ¥2,200,000; above ¥2,200,000 transitions to floor(salary*30%)+80,000",
+      "regional": true
+    }
+  }
+}

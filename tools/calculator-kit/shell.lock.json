@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "jp-furusato",
+  "defaultLang": "ja",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "966d60b5c423ea340b8673f8bf2a221bb9ed9916936e9d615b2935f13315ad55",
+    "site.js": "8bb1528213c08228dd04498bf4d0863130ce5f711eeab35cfa8f4fb7fb610bc1",
+    "download.js": "ec886b1f1d0bdd751d3dfd580d447480b030a6a49f74b5a7a5a01c7f7ee301d9",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

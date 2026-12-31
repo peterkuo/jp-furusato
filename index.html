@@ -4,253 +4,262 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Furusato Tax Cap &amp; 5-City Tracker (JP) — offline estimator for safe Furusato Nozei donation caps, 5-municipality One-Stop Exception tracking, and Jan 10 deadline countdown.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="2026年（令和8年分）所得税改正（給与所得控除74万円・基礎控除104万円）と総務省の住民税所得割額2割上限公式に対応した完全オフラインふるさと納税控除上限シミュレーター。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Furusato Tax Cap &amp; 5-City (JP)">
-  <meta property="og:description" content="Offline Japanese Furusato Nozei safe cap estimator, 5-municipality One-Stop tracker, and Jan 10 mailing countdown.">
-  <title>Furusato Cap &amp; 5-City</title>
+  <meta property="og:title" content="ふるさと納税 控除上限シミュレーター（2026年・令和8年改正対応）">
+  <meta property="og:description" content="令和8年分所得税改正（74万円・104万円控除）と総務省2割上限・自己負担2,000円公式を100%オフラインで厳密試算。住民税決定通知書からの精密計算にも対応。">
+  <title>ふるさと納税 控除上限シミュレーター（2026年・令和8年改正対応）</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
-  <script defer src="./tax.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">計算機へ移動</a>
+  <main id="main">
     <header class="topbar">
-      <div class="title-wrap">
-        <strong id="appTitle" data-text="appTitle">Furusato Cap &amp; 5-City</strong>
-        <span class="meta-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M8 7.5L12 12l4-4.5M12 12v5M8.5 13h7M8.5 15.5h7"></path>
+          </svg>
+          <strong data-text="appName">ふるさと納税上限 2026</strong>
+        </div>
+        <span class="sub" data-text="appSub">令和8年改正対応 · 住民税所得割2割上限・自己負担¥2,000・ワンストップ5自治体</span>
       </div>
-      <span class="region-tag" data-text="regionBadge">Japan Tax Rule (JP)</span>
-      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">言語</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="ja">日本語</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="jp-furusato-offline.html" data-text="offlineSave" data-title="offlineTitle">オフライン保存</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">このツールについて</button>
+      </div>
     </header>
 
-    <div id="errorBanner" class="error-banner" role="alert" hidden>
-      <span data-text="recoverMessage">A display error occurred. Your data is safe locally.</span>
-      <button id="recoverBtn" type="button" data-text="recoverBtn">Reload</button>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">2026年（令和8年分）· 給与控除74万〜195万・基礎控除104万/67万/62万 · 特例上限20%＋自己負担¥2,000</span>
     </div>
 
-    <section class="hero" aria-label="Summary">
-      <article class="metric metric-primary">
-        <div class="metric-label" data-text="safeCapLabel">Safe Recommended Cap</div>
-        <output id="safeCapOut" class="metric-value" dir="ltr">¥0</output>
-        <div class="metric-sub">
-          <span><span data-text="theoreticalLabel">Theoretical Cap</span> <b id="theoreticalOut" dir="ltr">¥0</b></span>
-          <span class="dot-sep" aria-hidden="true">·</span>
-          <span><span id="remainingLabelText" data-text="remainingLabel">Remaining Budget</span> <b id="remainingOut" dir="ltr">¥0</b></span>
-        </div>
-      </article>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <article class="metric">
-        <div class="metric-label" data-text="citiesLabel">One-Stop Cities</div>
-        <div class="metric-row">
-          <output id="cityCountOut" class="metric-value-sm" dir="ltr">0 / 5</output>
-          <div id="citySlots" class="slots" aria-hidden="true">
-            <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
-          </div>
-        </div>
-        <div id="cityStatusText" class="metric-sub"></div>
-      </article>
-
-      <article class="metric">
-        <div class="metric-label" data-text="deadlineLabel">Jan 10 Deadline</div>
-        <div class="metric-row">
-          <output id="countdownOut" class="metric-value-sm" dir="ltr">--</output>
-          <span id="pendingMailBadge" class="status-badge"></span>
-        </div>
-        <div id="deadlineSub" class="metric-sub"></div>
-      </article>
+    <section class="mobile-summary-strip" aria-label="控除上限サマリー">
+      <div class="ms-item"><span data-text="msSafeCap">安全目安上限</span><strong id="msSafeCapVal">¥52,000</strong></div>
+      <div class="ms-item"><span data-text="msExactCap">理論上限</span><strong id="msExactCapVal">¥57,833</strong></div>
+      <div class="ms-item"><span data-text="msTaxCredit">税控除合計</span><strong id="msTaxCreditVal">¥55,833</strong></div>
     </section>
 
-    <div class="workspace">
-      <section class="card" aria-labelledby="calcHeading">
-        <h2 id="calcHeading" class="card-title" data-text="calcHeading">1. Safe Cap Estimator</h2>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">2026年 条件・控除入力</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">リセット</button>
+        </div>
 
-        <div class="field">
-          <div class="field-head">
-            <label for="salaryInput" data-text="salaryLabel">Gross Annual Salary (10k JPY)</label>
-            <span class="input-unit-wrap">
-              <input id="salaryInput" type="number" inputmode="decimal" min="0" max="10000" step="10" value="500">
-              <span class="unit" data-text="salaryUnit">0k JPY</span>
-            </span>
+        <div class="preset-row" role="group" aria-label="クイックシナリオ">
+          <button type="button" class="chip" data-preset="single5m" data-text="presetSingle5m">独身 500万円</button>
+          <button type="button" class="chip" data-preset="family7m" data-text="presetFamily7m">既婚 700万＋扶養1</button>
+          <button type="button" class="chip" data-preset="high10m" data-text="presetHigh10m">独身 1,000万円</button>
+          <button type="button" class="chip" data-preset="direct200k" data-text="presetDirect200k">通知書 所得割20万</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="calcMode" data-text="lblCalcMode">試算モード</label>
+            <select id="calcMode" name="calcMode">
+              <option value="salary" data-text="optModeSalary">年収から自動試算（令和8年）</option>
+              <option value="direct" data-text="optModeDirect">住民税所得割額から精密計算</option>
+            </select>
+            <small class="hint" data-text="hintCalcMode">住民税決定通知書をお持ちの方は精密計算モードが最も正確です</small>
           </div>
-          <input id="salaryRange" type="range" min="150" max="2000" step="10" value="500" aria-label="Gross Annual Salary slider">
-          <div class="preset-row" role="group" aria-label="Salary presets">
-            <button type="button" class="chip" data-salary="300" data-text="preset300">3M</button>
-            <button type="button" class="chip" data-salary="500" data-text="preset500">5M</button>
-            <button type="button" class="chip" data-salary="700" data-text="preset700">7M</button>
-            <button type="button" class="chip" data-salary="1000" data-text="preset1000">10M</button>
+
+          <div class="field field-wide" data-mode="salary">
+            <label for="annualSalaryJpy" data-text="lblAnnualSalary">額面年収（円）</label>
+            <input id="annualSalaryJpy" name="annualSalaryJpy" type="text" inputmode="numeric" autocomplete="off" value="5000000">
+            <small class="hint" data-text="hintAnnualSalary">賞与込みの年間給与収入（0〜1億円・令和8年改正控除を自動適用）</small>
+          </div>
+
+          <div class="field field-wide" data-mode="salary">
+            <label for="filingType" data-text="lblFilingType">配偶者控除の有無</label>
+            <select id="filingType" name="filingType">
+              <option value="single" data-text="optFilingSingle">なし（独身・共働き等）</option>
+              <option value="spouse_deduction" data-text="optFilingSpouse">あり（配偶者控除対象）</option>
+            </select>
+            <small class="hint" data-text="hintFilingType">合計所得900万円超で段階縮小、1,000万円超で控除なし</small>
+          </div>
+
+          <div class="field" data-mode="salary">
+            <label for="generalDependents" data-text="lblGeneralDep">一般扶養（16〜18・23〜69歳）</label>
+            <input id="generalDependents" name="generalDependents" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintGeneralDep">1人あたり所得税38万・住民税33万（0〜10人）</small>
+          </div>
+
+          <div class="field" data-mode="salary">
+            <label for="specificDependents" data-text="lblSpecificDep">特定扶養（19〜22歳）</label>
+            <input id="specificDependents" name="specificDependents" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintSpecificDep">1人あたり所得税63万・住民税45万（0〜10人）</small>
+          </div>
+
+          <div class="field" data-mode="salary">
+            <label for="idecoAnnualJpy" data-text="lblIdeco">iDeCo・小規模企業共済（年額円）</label>
+            <input id="idecoAnnualJpy" name="idecoAnnualJpy" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintIdeco">年間掛金合計（0〜100万円）</small>
+          </div>
+
+          <div class="field field-wide" data-mode="direct" hidden>
+            <label for="directResidentLevyJpy" data-text="lblDirectLevy">住民税所得割額（円）</label>
+            <input id="directResidentLevyJpy" name="directResidentLevyJpy" type="text" inputmode="numeric" autocomplete="off" value="200000">
+            <small class="hint" data-text="hintDirectLevy">住民税決定通知書の「所得割額」（市町村民税＋道府県民税の合計）</small>
+          </div>
+
+          <div class="field field-wide" data-mode="direct" hidden>
+            <label for="directMarginalRatePct" data-text="lblDirectRate">所得税の限界税率（復興税前）</label>
+            <select id="directMarginalRatePct" name="directMarginalRatePct">
+              <option value="5" data-text="optRate5">5%（課税所得 〜194.9万円）</option>
+              <option value="10" data-text="optRate10">10%（〜329.9万円）</option>
+              <option value="20" data-text="optRate20">20%（〜694.9万円）</option>
+              <option value="23" data-text="optRate23">23%（〜899.9万円）</option>
+              <option value="33" data-text="optRate33">33%（〜1,799.9万円）</option>
+              <option value="40" data-text="optRate40">40%（〜3,999.9万円）</option>
+              <option value="45" data-text="optRate45">45%（4,000万円超）</option>
+            </select>
+            <small class="hint" data-text="hintDirectRate">復興特別所得税2.1%は自動で乗算されます（×1.021）</small>
+          </div>
+
+          <div class="field">
+            <label for="safetyBufferPct" data-text="lblSafetyBuffer">安全マージン（千円単位切捨て）</label>
+            <select id="safetyBufferPct" name="safetyBufferPct">
+              <option value="85" data-text="optBuf85">85%（余裕重視）</option>
+              <option value="90" data-text="optBuf90">90%（標準おすすめ）</option>
+              <option value="95" data-text="optBuf95">95%（上限寄り）</option>
+              <option value="100" data-text="optBuf100">100%（理論上限）</option>
+            </select>
+            <small class="hint" data-text="hintSafetyBuffer">賞与変動リスク回避のため90%推奨</small>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field compact">
-            <span class="field-label" data-text="spouseLabel">Spouse Deduction</span>
-            <button id="spouseBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="no">No</button>
-          </div>
-
-          <div class="field compact">
-            <span class="field-label" data-text="marginLabel">Safety Margin</span>
-            <div class="seg-row" role="group" aria-label="Safety Margin">
-              <button type="button" class="seg-btn" data-margin="0.85" data-text="margin85">85%</button>
-              <button type="button" class="seg-btn" data-margin="0.9" data-text="margin90">90% Safe</button>
-              <button type="button" class="seg-btn" data-margin="0.95" data-text="margin95">95%</button>
-              <button type="button" class="seg-btn" data-margin="1" data-text="margin100">100%</button>
-            </div>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">このブラウザに入力値を保存</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">保存データを削除</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">本当に削除しますか？</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">キャンセル</button>
           </div>
         </div>
-
-        <div class="grid-2">
-          <div class="field compact">
-            <span class="field-label" data-text="generalDepLabel">Dependents (16–18, 23–69)</span>
-            <div class="stepper">
-              <button id="genDepMinus" type="button" aria-label="Decrease general dependents">−</button>
-              <output id="genDepVal" dir="ltr">0</output>
-              <button id="genDepPlus" type="button" aria-label="Increase general dependents">+</button>
-            </div>
-          </div>
-
-          <div class="field compact">
-            <span class="field-label" data-text="specificDepLabel">Dependents (19–22)</span>
-            <div class="stepper">
-              <button id="specDepMinus" type="button" aria-label="Decrease specific dependents">−</button>
-              <output id="specDepVal" dir="ltr">0</output>
-              <button id="specDepPlus" type="button" aria-label="Increase specific dependents">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field compact">
-            <label for="idecoInput" data-text="idecoLabel">iDeCo / Mutual Aid (10k JPY/yr)</label>
-            <input id="idecoInput" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="0">
-          </div>
-
-          <div class="field compact">
-            <label for="mortgageInput" data-text="mortgageLabel">Mortgage Credit (10k JPY/yr)</label>
-            <input id="mortgageInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="0">
-          </div>
-        </div>
-
-        <div id="mortgageYearRow" class="field compact" hidden>
-          <span class="field-label" data-text="mortgageYearLabel">Mortgage Tax Filing</span>
-          <button id="mortgageYearBtn" type="button" class="toggle-btn" aria-pressed="false" data-text="mortgageYear2Plus">Year 2+ (One-Stop OK)</button>
-        </div>
-
-        <p id="mortgageNotice" class="warn-note" data-text="mortgageNotice" hidden></p>
-        <p class="disclaimer" data-text="disclaimer"></p>
       </section>
 
-      <section class="card" aria-labelledby="trackerHeading">
-        <div class="card-head-row">
-          <h2 id="trackerHeading" class="card-title" data-text="trackerHeading">2. 5-City One-Stop Tracker</h2>
-          <select id="yearSelect" aria-label="Tax year"></select>
-        </div>
-
-        <form id="addForm" class="add-form" novalidate>
-          <div class="add-inputs">
-            <div class="input-col grow">
-              <label for="cityInput" class="sr-only" data-text="cityLabel">Municipality</label>
-              <input id="cityInput" type="text" list="citySuggestions" autocomplete="off" maxlength="40" placeholder="Municipality">
-              <datalist id="citySuggestions"></datalist>
-            </div>
-            <div class="input-col amount-col">
-              <label for="amountInput" class="sr-only" data-text="amountLabel">Amount (JPY)</label>
-              <input id="amountInput" type="number" inputmode="numeric" min="1000" max="99999999" step="1000" placeholder="15000">
-            </div>
-          </div>
-          <button type="submit" class="btn-primary" data-text="addDonation">+ Add Donation</button>
-        </form>
-
-        <div class="checklist-box">
-          <div class="checklist-title" data-text="checklistTitle">Jan 10 One-Stop Paperwork</div>
-          <div class="checklist-items">
-            <label class="check-item"><input id="chkMyNumber" type="checkbox"><span data-text="checkMyNumber">My Number card/doc</span></label>
-            <label class="check-item"><input id="chkId" type="checkbox"><span data-text="checkId">Photo ID copy</span></label>
-            <label class="check-item"><input id="chkDeadline" type="checkbox"><span data-text="checkDeadline">Arrived by Jan 10</span></label>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026年 控除上限・内訳 試算結果</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">要約コピー</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV出力</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">リンク共有</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4印刷</button>
           </div>
         </div>
 
-        <div id="emptyState" class="empty-state">
-          <p id="emptyTitle"></p>
-          <p class="empty-hint" data-text="emptyHint"></p>
-          <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load Sample</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiSafeCap">安全目安上限（マージン適用）</span>
+            <strong id="kpiSafeCapVal" class="kpi-value">¥52,000</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiExactCap">総務省公式 理論上限</span>
+            <strong id="kpiExactCapVal" class="kpi-value">¥57,833</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxCredit">税控除合計（上限寄附時）</span>
+            <strong id="kpiTaxCreditVal" class="kpi-value">¥55,833</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSelfBurden">実質自己負担額</span>
+            <strong id="kpiSelfBurdenVal" class="kpi-value">¥2,000</strong>
+          </div>
         </div>
 
-        <ul id="donationList" class="donation-list" aria-label="Donations"></ul>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">総務省2割上限・令和8年分 控除内訳</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowStatus">試算ステータス</dt><dd id="rowStatusVal">—</dd></div>
+            <div><dt data-text="rowResidentLevy">住民税所得割額（特例2割の基準）</dt><dd id="rowResidentLevyVal">—</dd></div>
+            <div><dt data-text="rowMarginalRate">適用所得税率（復興税2.1%加算前）</dt><dd id="rowMarginalRateVal">—</dd></div>
+            <div><dt data-text="rowExactCap">理論上限額（自己負担¥2,000含む）</dt><dd id="rowExactCapVal">—</dd></div>
+            <div><dt data-text="rowSafeCap">安全目安上限（千円未満切捨て）</dt><dd id="rowSafeCapVal">—</dd></div>
+            <div><dt data-text="rowIncRefund">所得税還付分（確定申告時）</dt><dd id="rowIncRefundVal">—</dd></div>
+            <div><dt data-text="rowResBasic">住民税 基本分（控除対象の10%）</dt><dd id="rowResBasicVal">—</dd></div>
+            <div><dt data-text="rowResSpecial">住民税 特例分（所得割額の20%上限）</dt><dd id="rowResSpecialVal">—</dd></div>
+            <div><dt data-text="rowSalaryDed">給与所得控除（令和8年：74万〜195万）</dt><dd id="rowSalaryDedVal">—</dd></div>
+            <div><dt data-text="rowIncBasicDed">所得税 基礎控除（令和8年：104/67/62万）</dt><dd id="rowIncBasicDedVal">—</dd></div>
+            <div><dt data-text="rowSocialIns">社会保険料控除 目安（2026年東京基準）</dt><dd id="rowSocialInsVal">—</dd></div>
+            <div><dt data-text="rowTaxableInc">推定 課税所得金額（所得税）</dt><dd id="rowTaxableIncVal">—</dd></div>
+            <div><dt data-text="rowTaxableRes">推定 課税所得金額（住民税）</dt><dd id="rowTaxableResVal">—</dd></div>
+          </dl>
+        </div>
 
-        <div class="tracker-actions">
-          <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copySummary">Copy Summary</button>
-          <button id="clearListBtn" type="button" class="btn-danger-ghost" data-text="clearList">Clear All</button>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">クリップボードを利用できません — 下のテキストを手動でコピーしてください：</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">閉じる</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">2026年 公式法源および試算範囲</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/furusato/mechanism/deduction.html" target="_blank" rel="noopener noreferrer">総務省（MIC）ふるさと納税ポータルサイト — 住民税所得割額の2割上限・自己負担2,000円・ワンストップ特例（5自治体・翌年1月10日必着）</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm" target="_blank" rel="noopener noreferrer">国税庁（NTA）No.1155 寄附金控除・所得税速算表・復興特別所得税（2.1%）</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" target="_blank" rel="noopener noreferrer">国税庁（NTA）令和8年分（2026年）所得税改正 — 基礎控除（104万/67万/62万円）・給与所得控除（最低保障74万円）</a></li>
+        <li><a href="https://www.kyoukaikenpo.or.jp/g7/cat330/sb3150/r08/r8ryougakuhyou3gatukara/" target="_blank" rel="noopener noreferrer">協会けんぽ東京支部・厚生労働省 — 令和8年度社会保険料率（健保＋子ども支援金5.04%・厚生年金9.15%・雇用保険0.50%）</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <div class="dialog-top-actions">
-      <div class="pref-row">
-        <label for="language" data-text="language">Language</label>
-        <select id="language" aria-label="Language"></select>
-      </div>
-      <button id="shareAppBtn" type="button" class="btn-secondary share-btn" data-text="shareApp">Share app link</button>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">このツールについて</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">閉じる</button>
     </div>
-
-    <p data-text="helpIntro"></p>
-    <p class="help-block" data-text="helpSectionCalc"></p>
-    <p class="help-block" data-text="helpSectionOneStop"></p>
-    <p class="help-block" data-text="helpSectionDeadline"></p>
-    <p class="help-block" data-text="helpSectionDisclaimer"></p>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>jp-mic-nta-furusato-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="jp-furusato.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">オンライン時に最新版へ自動更新されます。</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">更新を確認</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-furusato&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" hidden></button>
-  </div>
 </body>
 </html>

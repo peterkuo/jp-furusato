@@ -1,0 +1,347 @@
+{
+  "amount": {
+    "digits": 0,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "5,000,000",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "1780000",
+        1780000
+      ],
+      [
+        "5000000",
+        5000000
+      ],
+      [
+        "100000000",
+        100000000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "5000000.5",
+        null
+      ]
+    ],
+    "basis": "JP-FURUSATO-JPY: Strict whole-yen parser (0..100000000, 0 decimal places, ungrouped, unsigned)"
+  },
+  "fields": {
+    "calcModeField": {
+      "field": "calcMode",
+      "outputId": "exactLimitJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "direct",
+        52131
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "auto",
+          null
+        ],
+        [
+          "manual",
+          null
+        ]
+      ],
+      "basis": "Calculation mode enum (salary / direct)"
+    },
+    "annualSalaryField": {
+      "field": "annualSalaryJpy",
+      "outputId": "exactLimitJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "7000000",
+        108812
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100000001",
+          null
+        ],
+        [
+          "5,000,000",
+          null
+        ],
+        [
+          "5000000.5",
+          null
+        ]
+      ],
+      "basis": "Annual gross salary in whole JPY (0..100000000, ungrouped)"
+    },
+    "filingTypeField": {
+      "field": "filingType",
+      "outputId": "exactLimitJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "spouse_deduction",
+        50059
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "married",
+          null
+        ],
+        [
+          "joint",
+          null
+        ]
+      ],
+      "basis": "Filing / spouse deduction enum (single / spouse_deduction)"
+    },
+    "generalDependentsField": {
+      "field": "generalDependents",
+      "outputId": "taxableIncJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1",
+        1405000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "General dependents integer (0..10)"
+    },
+    "specificDependentsField": {
+      "field": "specificDependents",
+      "outputId": "taxableIncJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1",
+        1155000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Specific dependents aged 19-22 integer (0..10)"
+    },
+    "idecoAnnualField": {
+      "field": "idecoAnnualJpy",
+      "outputId": "taxableIncJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "144000",
+        1641000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000001",
+          null
+        ],
+        [
+          "144,000",
+          null
+        ]
+      ],
+      "basis": "Annual iDeCo / mutual aid contribution in whole JPY (0..1000000)"
+    },
+    "directResidentLevyField": {
+      "field": "directResidentLevyJpy",
+      "outputId": "residentTaxIncomeLevyJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "400000",
+        237000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "50000001",
+          null
+        ],
+        [
+          "200,000",
+          null
+        ]
+      ],
+      "basis": "Direct resident tax income levy in whole JPY (0..50000000)"
+    },
+    "directMarginalRateField": {
+      "field": "directMarginalRatePct",
+      "outputId": "marginalIncomeTaxRatePct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "20",
+        5
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "15",
+          null
+        ],
+        [
+          "50",
+          null
+        ]
+      ],
+      "basis": "Direct marginal income tax rate enum (5/10/20/23/33/40/45)"
+    },
+    "safetyBufferField": {
+      "field": "safetyBufferPct",
+      "outputId": "safeLimitJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "100",
+        57000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "80",
+          null
+        ],
+        [
+          "105",
+          null
+        ]
+      ],
+      "basis": "Safety buffer percentage enum (85/90/95/100)"
+    }
+  },
+  "boundaries": {
+    "reiwa8BasicDed489mCliff": {
+      "field": "annualSalaryJpy",
+      "outputId": "incBasicDedJpy",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "6600000",
+        1040000
+      ],
+      "at": [
+        "6655555",
+        1040000
+      ],
+      "after": [
+        "6700000",
+        670000
+      ],
+      "basis": "Reiwa 8 income tax basic deduction cliff at total income ¥4,890,000 (salary ~¥6,655,555): <=¥4.89M gets ¥1,040,000; >¥4.89M drops to ¥670,000"
+    },
+    "reiwa8BasicDed655mCliff": {
+      "field": "annualSalaryJpy",
+      "outputId": "incBasicDedJpy",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "8499999",
+        670000
+      ],
+      "at": [
+        "8500000",
+        670000
+      ],
+      "after": [
+        "8500001",
+        620000
+      ],
+      "basis": "Reiwa 8 income tax basic deduction cliff at total income ¥6,550,000 (exact salary ¥8,500,000): <=¥6.55M gets ¥670,000; >¥6.55M drops to ¥620,000"
+    },
+    "salaryDed220mFloor": {
+      "field": "annualSalaryJpy",
+      "outputId": "salaryDedJpy",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2199999",
+        740000
+      ],
+      "at": [
+        "2200000",
+        740000
+      ],
+      "after": [
+        "2200010",
+        740003
+      ],
+      "basis": "Reiwa 8 salary income deduction ¥740,000 floor up to ¥2,200,000; above ¥2,200,000 transitions to floor(salary*30%)+80,000"
+    }
+  }
+}
